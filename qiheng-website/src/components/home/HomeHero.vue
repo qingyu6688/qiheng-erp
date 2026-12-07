@@ -3,7 +3,6 @@ import AppIcon from '@/components/AppIcon.vue'
 import BrowserFrame from '@/components/BrowserFrame.vue'
 import ShotImage from '@/components/ShotImage.vue'
 import SmartLink from '@/components/SmartLink.vue'
-import { RELEASE_URL } from '@/config/site'
 import type { HomeContent } from '@/types/content'
 
 /** 首屏：内容逐行出现（data-in 的 CSS 动画），截图旁的小卡片缓慢浮动 */
@@ -16,7 +15,7 @@ const FLOAT_CLASSES = ['f1', 'f2', 'f3']
     <span class="glow g1" aria-hidden="true"></span>
     <span class="glow g2" aria-hidden="true"></span>
     <div class="wrap">
-      <a class="announce" :href="RELEASE_URL" rel="noopener" data-in style="--d: 0.05s">
+      <a class="announce" :href="hero.announce.href" rel="noopener" data-in style="--d: 0.05s">
         <span class="tag">{{ hero.announce.tag }}</span>{{ hero.announce.text }}<AppIcon name="chevron" class="announce-arrow" />
       </a>
       <h1>

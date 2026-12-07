@@ -77,7 +77,7 @@ ERP 仓库的 `.github/workflows/site.yaml` 负责发布：
 ## 常见改动
 
 - **改文案**：中文首页改 `src/content/home.zh.ts`，英文首页改 `home.en.ts`，导航和页脚改 `chrome.ts`。两种语言共用一个接口，漏改字段时类型检查会报错；条目数不一致时单元测试会失败。
-- **发新版本**：改 `src/config/site.ts` 的 `VERSION`，再核对统计条数字和截图。
+- **发新版本**：改 `src/config/site.ts` 的 `VERSION`，再核对统计条数字和截图。如果 `DEV_VERSION` 对应的版本已经发布，同时删掉首页“开发版”说明和快速开始的“试用开发版”一节，首屏公告改回指向发布页。
 - **加站内链接**：地址以 `/` 开头，锚点写成 `/#features`、`/en#ai`；`npm test` 会检查每个站内地址都有对应路由和锚点。
 - **换截图**：按 `docs/官网方案.md` 第 6.3 节的规格生成 1 倍和 2 倍 WebP，放进 `public/images/shots/`。
 

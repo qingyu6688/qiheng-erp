@@ -32,10 +32,29 @@ export function parseDemoConfig(env: DemoEnv): DemoConfig {
   }
 }
 
-/** 跳转时带上来源参数，演示系统可据此统计来访，官网本身不做统计 */
-export function demoTarget(url: string): string {
+/**
+ * 官网可以直达的演示页面，对应只读演示的 hash 路由。
+ * 只接受这里列出的 key，避免 /demo?to= 被拼成任意跳转地址。
+ */
+export const DEMO_PAGES = {
+  quotes: '/sales-quotes',
+  revaluation: '/cost-revaluations',
+  ai: '/ai/answers',
+} as const
+
+export type DemoPageKey = keyof typeof DEMO_PAGES
+
+export function isDemoPageKey(value: unknown): value is DemoPageKey {
+  return typeof value === 'string' && Object.hasOwn(DEMO_PAGES, value)
+}
+
+/** 跳转时带上来源参数，演示系统可据此统计来访，官网本身不做统计；指定 page 时直接打开对应页面 */
+export function demoTarget(url: string, page?: DemoPageKey): string {
   const target = new URL(url)
   target.searchParams.set('from', 'website')
+  if (page) {
+    target.hash = DEMO_PAGES[page]
+  }
   return target.toString()
 }
 

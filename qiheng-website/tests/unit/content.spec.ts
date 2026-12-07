@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHROME } from '@/content/chrome'
 import { homeEn } from '@/content/home.en'
 import { homeZh } from '@/content/home.zh'
+import { isDemoPageKey } from '@/config/demo'
 import { SITEMAP_PATHS } from '@/config/site'
 import { routes } from '@/router/routes'
 import type { HomeContent, Locale } from '@/types/content'
@@ -29,10 +30,18 @@ function internalLinks(locale: Locale): string[] {
     ...chrome.footer.cols.flatMap((col) => col.links.map((link) => link.href)),
     content.hero.secondary.href,
     content.ai.more.href,
+    content.ai.demo.href,
     content.modules.ai.href,
     content.cta.secondary.href,
+    ...content.release.links.map((link) => link.href),
   ]
   return links.filter((href) => href.startsWith('/'))
+}
+
+/** 站内地址里 /demo?to= 只能写 DEMO_PAGES 里有的页面 */
+function demoPageOf(href: string): string | null {
+  const query = href.split('#')[0]?.split('?')[1]
+  return query ? new URLSearchParams(query).get('to') : null
 }
 
 describe('中英文首页内容', () => {
@@ -57,8 +66,14 @@ describe('中英文首页内容', () => {
 describe('站内链接', () => {
   it.each<Locale>(['zh', 'en'])('%s 版导航、页脚和内容里的站内地址都有对应路由和锚点', (locale) => {
     for (const href of internalLinks(locale)) {
-      const [path = '', hash] = href.split('#')
+      const [pathWithQuery = '', hash] = href.split('#')
+      const path = pathWithQuery.split('?')[0] ?? ''
       expect(ROUTE_PATHS.has(path), `${href} 没有对应路由`).toBe(true)
+      const demoPage = demoPageOf(href)
+      if (demoPage !== null) {
+        expect(path, `${href} 只有 /demo 认 to 参数`).toBe('/demo')
+        expect(isDemoPageKey(demoPage), `${href} 的演示页面不在白名单里`).toBe(true)
+      }
       if (hash) {
         const target = path === '/en' ? homeEn : path === '/' ? homeZh : null
         if (target) {

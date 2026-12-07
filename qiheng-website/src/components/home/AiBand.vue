@@ -62,6 +62,7 @@ const { locale } = useLocale()
         </div>
       </div>
       <div class="center ai-more" data-reveal>
+        <SmartLink class="btn btn-ghost-dark btn-lg" :href="ai.demo.href" :hreflang="ai.demo.hreflang">{{ ai.demo.label }}<AppIcon name="arrow" class="arr" /></SmartLink>
         <SmartLink class="btn btn-ghost-dark btn-lg" :href="ai.more.href" :hreflang="ai.more.hreflang">{{ ai.more.label }}<AppIcon name="arrow" class="arr" /></SmartLink>
       </div>
     </div>

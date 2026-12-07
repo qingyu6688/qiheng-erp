@@ -65,7 +65,8 @@ export interface IconCard {
 export interface HomeContent {
   seo: { title: string; description: string; ogDescription: string }
   hero: {
-    announce: { tag: string; text: string }
+    /** 首屏公告条，href 指向发布页或更新日志 */
+    announce: { tag: string; text: string; href: string }
     titleLines: [string, string]
     sub: string
     primary: string
@@ -88,6 +89,8 @@ export interface HomeContent {
     stats: { value: string; count?: number; suffix?: string; label: string }[]
   }
   release: SectionHeadContent & {
+    /** 功能尚未进入可下载版本时的说明，发布后删掉 */
+    note?: string
     items: IconCard[]
     links: LinkItem[]
   }
@@ -99,6 +102,8 @@ export interface HomeContent {
     cards: (IconCard & { wide?: boolean; ask?: { q: string; a: string; amount?: string } })[]
     evaluation: { title: string; desc: string; loop: string[] }
     more: LinkItem
+    /** 在线演示里的预设 AI 回答 */
+    demo: LinkItem
   }
   modules: SectionHeadContent & {
     items: (IconCard & { id: string })[]
