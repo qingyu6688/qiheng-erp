@@ -171,11 +171,11 @@ export const homeEn: HomeContent = {
     lead: 'The interface is currently in Simplified Chinese.',
     tabsLabel: 'Screenshots',
     shots: [
-      { key: 'workbench', label: 'Workbench', url: 'erp.example.com / Workbench', caption: 'Workbench: to-dos, KPIs and 12-month trends' },
-      { key: 'orders', label: 'Sales orders', url: 'erp.example.com / Sales orders', caption: 'Document list: status tabs, filters and bulk actions' },
-      { key: 'detail', label: 'Order detail', url: 'erp.example.com / SO-C01-202611-000123', caption: 'Document detail: fulfillment, receivables, payments and approval history' },
+      { key: 'orders', label: 'Sales orders', url: 'erp.example.com / Sales orders', caption: 'Document list: status tabs with counts, fulfillment and settlement at a glance' },
+      { key: 'detail', label: 'Order detail', url: 'erp.example.com / XS-20261113-003', caption: 'Document detail: shipping, delivery and payment progress with stock reservations' },
       { key: 'quotes', label: 'Sales quotes', url: 'erp.example.com / Sales quotes', caption: 'Sales quotes: validity, totals and conversion status at a glance' },
-      { key: 'revaluation', label: 'Cost revaluation', url: 'erp.example.com / Cost revaluation', caption: 'Cost revaluation: preview the difference, post only after approval' },
+      { key: 'revaluation', label: 'Cost revaluation', url: 'erp.example.com / Cost revaluation', caption: 'Cost revaluation: calculate the stock cost difference, adjust only after approval' },
+      { key: 'workbench', label: 'Workbench', url: 'erp.example.com / Workbench', caption: 'Workbench: to-dos, KPIs and 12-month trends' },
     ],
   },
   architecture: {

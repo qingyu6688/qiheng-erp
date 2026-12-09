@@ -170,11 +170,12 @@ export const homeZh: HomeContent = {
     title: '高密度、可扫读，为每天录单对账的人设计',
     tabsLabel: '界面截图',
     shots: [
-      { key: 'workbench', label: '工作台', url: 'erp.example.com / 工作台', caption: '工作台：待办、经营指标与近 12 个月趋势' },
-      { key: 'orders', label: '销售订单', url: 'erp.example.com / 销售订单', caption: '单据列表：状态页签、筛选、批量操作' },
-      { key: 'detail', label: '订单详情', url: 'erp.example.com / SO-C01-202611-000123', caption: '单据详情：履约、应收、收款进度和审批记录' },
+      // 首屏已经展示工作台，图集从单据列表开始，工作台放最后
+      { key: 'orders', label: '销售订单', url: 'erp.example.com / 销售订单', caption: '单据列表：状态页签带计数，履约和结算进度直接看' },
+      { key: 'detail', label: '订单详情', url: 'erp.example.com / XS-20261113-003', caption: '单据详情：发货、签收、核销进度和库存预留' },
       { key: 'quotes', label: '销售报价', url: 'erp.example.com / 销售报价', caption: '销售报价：有效期、价税合计和转单状态一目了然' },
-      { key: 'revaluation', label: '成本重估', url: 'erp.example.com / 成本重估', caption: '成本重估：先看差额，审批后才追加调整' },
+      { key: 'revaluation', label: '成本重估', url: 'erp.example.com / 成本重估', caption: '成本重估：先算出库存成本差额，审批后才执行调整' },
+      { key: 'workbench', label: '工作台', url: 'erp.example.com / 工作台', caption: '工作台：待办、经营指标与近 12 个月趋势' },
     ],
   },
   architecture: {

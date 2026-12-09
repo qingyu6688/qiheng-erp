@@ -30,7 +30,8 @@
 .shot .bar { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--fill-1); border-bottom: 1px solid var(--border); }
 .shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: #dde1e8; }
 .shot .bar span { margin: 0 auto; font-size: 12px; color: var(--text-3); background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0 14px; line-height: 22px; transform: translateX(-24px); }
-.frame { position: relative; width: 100%; aspect-ratio: 1440 / 820; overflow: hidden; background: var(--fill-2); }
+/* 比例由 BrowserFrame 按截图尺寸写入，这里只给默认值 */
+.frame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; background: var(--fill-2); }
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
 .frame.is-loading img { opacity: .3; }
 .phone-shot { display: none; }
@@ -38,9 +39,10 @@
 .float-card { position: absolute; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 16px; background: rgba(255, 255, 255, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, .9); box-shadow: var(--shadow-lg); text-align: left; font-size: 13px; line-height: 1.5; color: var(--text-2); animation: bob 7s ease-in-out infinite; }
 .float-card b { display: block; color: var(--ink); font-size: 14px; font-weight: 600; }
 .float-card .ico { width: 36px; height: 36px; border-radius: 11px; }
-.float-card.f1 { left: -56px; top: 30%; }
-.float-card.f2 { right: -48px; top: 12%; animation-delay: -2.5s; }
-.float-card.f3 { right: 8%; bottom: -28px; animation-delay: -5s; }
+/* 位置按工作台截图里的留白摆放：左卡在侧栏菜单下方，右卡在公告区右侧，底卡在趋势图标题下方，不挡菜单、按钮和数字 */
+.float-card.f1 { left: -64px; top: 66%; }
+.float-card.f2 { right: -48px; top: 64%; animation-delay: -2.5s; }
+.float-card.f3 { left: 24%; bottom: -28px; animation-delay: -5s; }
 @keyframes bob { 50% { transform: translateY(-10px); } }
 
 /* 技术栈跑马灯 */
