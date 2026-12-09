@@ -1,5 +1,7 @@
 package cn.erp.workflow;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -31,9 +33,11 @@ class CreditWorkflowIT {
     @Autowired CreditAdministration admin;
     @Autowired CreditService credit;
     WorkflowTestData d;
+    private LocalDate today;
 
     @BeforeEach
     void setup() {
+        today = LocalDate.now(ZoneId.of("Asia/Shanghai"));
         d = new WorkflowTestData(jdbc, access, sales, models);
     }
 
@@ -256,7 +260,7 @@ class CreditWorkflowIT {
                         a,
                         key(),
                         new CreditAdministration.Increase(
-                                d.customer, "100", d.day, d.day.plusDays(10), "试运行授信"));
+                                d.customer, "100", today.minusDays(1), today.plusDays(10), "试运行授信"));
         long id = Long.parseLong(inc.get("id").toString());
         var pending =
                 admin.changeIncrease(
@@ -284,7 +288,7 @@ class CreditWorkflowIT {
         assertThat(admin.exposure(a, d.customer)).containsEntry("creditLimit", "150.00");
         jdbc.update(
                 "UPDATE credit_increase SET valid_to=? WHERE tenant_id=? AND id=?",
-                d.day,
+                today.minusDays(1),
                 d.tenant,
                 id);
         assertThatThrownBy(() -> credit.shipment(a, d.customer)).isInstanceOf(ApiException.class);
@@ -300,7 +304,7 @@ class CreditWorkflowIT {
                         a,
                         key(),
                         new CreditAdministration.Increase(
-                                d.customer, "100", d.day, d.day.plusDays(10), "业务临时授信"));
+                                d.customer, "100", today.minusDays(1), today.plusDays(10), "业务临时授信"));
         long id = Long.parseLong(inc.get("id").toString());
         admin.changeIncrease(
                 a, id, "submit", key(), new CreditAdministration.Command(0L, "提交", null));

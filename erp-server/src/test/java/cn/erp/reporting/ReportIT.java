@@ -163,6 +163,7 @@ class ReportIT {
         jdbc.update("UPDATE shipment_line SET diff_disposition='pending' WHERE id=71601");jdbc.update("UPDATE shipment SET status='reversed' WHERE id=71501");assertThat(snapshot(ReportType.UNSIGNED_SHIPMENTS).items()).isEmpty();
     }
     @Test void agingUsesRealOpenAmountAndShanghaiCalendarAndFinancialLedgersCarryOpeningBalances() {
+        jdbc.update("UPDATE partner_open_item SET aging_date=? WHERE id=72701",LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).minusDays(45));
         var age=snapshot(ReportType.RECEIVABLE_AGING);assertNumber(age.summary(),"openAmount","90");assertNumber(age.summary(),"age3160","90");
         assertThat(snapshot(ReportType.PAYABLE_AGING).items()).isEmpty();
         var cash=snapshot(ReportType.CASH_JOURNAL);assertNumber(cash.summary(),"openingBalance","100");assertNumber(cash.summary(),"paymentAmount","20");assertNumber(cash.summary(),"closingBalance","80");

@@ -154,7 +154,7 @@ class InboundInvoiceWorkflowIT {
         long price=price(receiptLine,"12");long delta=payable(price,"price_adjustment_line");
         long invoice=invoice("B04-POSITIVE-PRICE","120","0");
         allocate(invoice,List.of(line(goods,"100","0"),line(delta,"20","0")));
-        assertThat(uninvoiced(java.time.LocalDate.now()).items()).isEmpty();
+        assertThat(uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))).items()).isEmpty();
         reverse("price_adjustment",price);
         assertThat(invoices.detail(d.actor(d.maker),invoice)).containsEntry("matchStatus","pending");
         assertThat(history(invoice)).hasSize(2);
@@ -180,7 +180,7 @@ class InboundInvoiceWorkflowIT {
         long feePayable=payable(document,"purchase_fee_doc_line");
         long invoice=id(invoices.register(d.actor(d.maker),key(),new InboundInvoiceMatching.Manual(null,carrier,"B04-CARRIER","TEST87654321",null,d.day,d.day,"11.30","1.30",null)));
         allocate(invoice,List.of(line(feePayable,"10","1.30")));
-        assertThat(uninvoiced(java.time.LocalDate.now()).summary()).containsEntry("uninvoicedAmount","200.00");
+        assertThat(uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))).summary()).containsEntry("uninvoicedAmount","200.00");
         reverse("purchase_fee_doc",document);
         assertThat(invoices.detail(d.actor(d.maker),invoice)).containsEntry("matchStatus","pending");
         assertThat(candidates(invoice)).isEmpty();assertThat(history(invoice)).hasSize(1);zeroDifferences();
@@ -190,10 +190,10 @@ class InboundInvoiceWorkflowIT {
         long receipt=receive(false),payable=payable(receipt,"goods_receipt_line");
         assertThat(uninvoiced(d.day).summary()).containsEntry("uninvoicedAmount","100.00");
         long invoice=invoice("B04-REPORT","40","0");allocate(invoice,List.of(line(payable,"40","0")));
-        var current=uninvoiced(java.time.LocalDate.now());
+        var current=uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")));
         assertThat(current.summary()).containsEntry("uninvoicedAmount","60.00");
         assertThat(current.items().getFirst()).containsEntry("invoicingStatus","partial").containsEntry("originalReceiptId",Long.toString(receipt));
-        var statement=reports.snapshot(d.actor(d.maker),ReportType.PARTNER_STATEMENT,new ReportQuery(d.day,java.time.LocalDate.now(),null,null,d.customer,null,false));
+        var statement=reports.snapshot(d.actor(d.maker),ReportType.PARTNER_STATEMENT,new ReportQuery(d.day,java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")),null,null,d.customer,null,false));
         assertThat(statement.items()).anySatisfy(row->assertThat(row).containsEntry("sourceId",Long.toString(receipt)).containsEntry("invoicingStatus","partial"));
         var header=invoices.detail(d.actor(d.maker),invoice);
         invoices.allocate(d.actor(d.maker),invoice,key(),new InboundInvoiceMatching.Allocation(((Number)header.get("version")).longValue(),List.of()));
@@ -228,12 +228,12 @@ class InboundInvoiceWorkflowIT {
         assertThat(jdbc.queryForObject("SELECT open_amount FROM partner_open_item WHERE id=?",java.math.BigDecimal.class,credit)).isEqualByComparingTo("0");
         var original=jdbc.queryForMap("SELECT * FROM payable WHERE id=?",payable);
         var cash=jdbc.queryForMap("SELECT * FROM cash_account_balance WHERE cash_account_id=?",account);
-        assertThat(uninvoiced(java.time.LocalDate.now()).summary()).containsEntry("uninvoicedAmount","100.00");
+        assertThat(uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))).summary()).containsEntry("uninvoicedAmount","100.00");
         long invoice=invoice("B04-PAID-TAIL","99.99","0");
         invoices.allocate(d.actor(d.maker),invoice,key(),new InboundInvoiceMatching.Allocation(0L,List.of(new InboundInvoiceMatching.Line(payable,"99.99","0","100","0"))));
         assertThat(invoices.detail(d.actor(d.maker),invoice)).containsEntry("matchStatus","difference").containsEntry("fullyAllocated",true).containsEntry("absoluteDifference","0.01");
-        assertThat(uninvoiced(java.time.LocalDate.now()).items()).isEmpty();
-        var statement=reports.snapshot(d.actor(d.maker),ReportType.PARTNER_STATEMENT,new ReportQuery(d.day,java.time.LocalDate.now(),null,null,d.customer,null,false));
+        assertThat(uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))).items()).isEmpty();
+        var statement=reports.snapshot(d.actor(d.maker),ReportType.PARTNER_STATEMENT,new ReportQuery(d.day,java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")),null,null,d.customer,null,false));
         assertThat(statement.items()).anySatisfy(row->assertThat(row).containsEntry("sourceId",Long.toString(receipt)).containsEntry("invoicingStatus","invoiced"));
         assertThat(jdbc.queryForMap("SELECT * FROM payable WHERE id=?",payable)).isEqualTo(original);
         assertThat(jdbc.queryForMap("SELECT * FROM cash_account_balance WHERE cash_account_id=?",account)).isEqualTo(cash);
@@ -275,7 +275,7 @@ class InboundInvoiceWorkflowIT {
                 VALUES(?,?,?,?,?,100,0,100,0,UTC_TIMESTAMP(3),?,?,UTC_TIMESTAMP(3),?,?,'容量历史样本')
                 """,historyRows);
         var original=financialFacts();
-        var before=uninvoiced(java.time.LocalDate.now());
+        var before=uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")));
         assertThat(before.items()).hasSize(sourceCount);
         assertThat(before.summary()).containsEntry("uninvoicedAmount","10000.00");
         var previewMs=new java.util.ArrayList<Double>();
@@ -290,7 +290,7 @@ class InboundInvoiceWorkflowIT {
         double saveMs=elapsedMs(started);
         assertThat(saved).containsEntry("matchStatus","matched").containsEntry("fullyAllocated",true);
         started=System.nanoTime();
-        var matched=uninvoiced(java.time.LocalDate.now());
+        var matched=uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")));
         double reportMs=elapsedMs(started);
         assertThat(matched.items()).isEmpty();
         assertThat(invoices.detail(d.actor(d.maker),invoice).get("allocations")).asList().hasSize(sourceCount);
@@ -306,7 +306,7 @@ class InboundInvoiceWorkflowIT {
         assertThat(visitInvoicePages(invoice,false)).isEqualTo(sourceCount);
         invoices.allocate(d.actor(d.maker),invoice,key(),new InboundInvoiceMatching.Allocation(2L,List.of()));
         assertThat(visitInvoicePages(invoice,true)).isEqualTo(historyCount+2*sourceCount);
-        assertThat(uninvoiced(java.time.LocalDate.now()).summary()).containsEntry("uninvoicedAmount","10000.00");
+        assertThat(uninvoiced(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))).summary()).containsEntry("uninvoicedAmount","10000.00");
         assertThat(financialFacts()).as("核对及报表不得改写资金、库存、应付或总账事实").isEqualTo(original);
         zeroDifferences();
         var evidence=new java.util.LinkedHashMap<String,Object>();
