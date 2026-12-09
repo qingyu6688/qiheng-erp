@@ -17,6 +17,17 @@ describe('只读演示', () => {
     await expect(client.get('https://qiheng.site/api/v1/auth/me')).rejects.toMatchObject({ response: { status: 403 } })
   })
 
+  it('工作台公告都能打开详情，且已确认，不出现写操作', async () => {
+    const summary = await read<{ announcements: { id: string; title: string }[] }>('/workbench/summary')
+    expect(summary.announcements.length).toBeGreaterThan(0)
+    for (const item of summary.announcements) {
+      const notice = await read<{ id: string; title: string; content: string; confirmed: boolean }>('/notify/notices/' + item.id)
+      expect(notice).toMatchObject({ id: item.id, title: item.title, confirmed: true })
+      expect(notice.content).toContain('虚构')
+    }
+    await expect(client.get('/notify/notices/1')).rejects.toMatchObject({ response: { status: 404 } })
+  })
+
   it('访客只有展示权限，返回的对象不能修改后续结果', async () => {
     const user = await read<{ permissions: string[] }>('/auth/me')
     expect(user.permissions.some((permission) => /:(create|update|delete|approve|post|configure|manage)$/.test(permission))).toBe(false)

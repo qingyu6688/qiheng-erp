@@ -2,6 +2,7 @@ package cn.erp.quotation;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,8 +48,12 @@ class SalesQuoteIT {
     @Autowired cn.erp.workflow.WorkflowAccess workflowAccess;
     @Autowired tools.jackson.databind.ObjectMapper json;
     private WorkflowTestData d;
+    private LocalDate today;
 
-    @BeforeEach void prepare() { d = new WorkflowTestData(jdbc, access, sales, models); }
+    @BeforeEach void prepare() {
+        today = LocalDate.now(ZoneId.of("Asia/Shanghai"));
+        d = new WorkflowTestData(jdbc, access, sales, models);
+    }
     @AfterEach void cleanup() {
         if (d == null) return;
         for (String table : List.of("sales_quote_line", "sales_quote", "crm_business", "crm_business_stage", "crm_business_stage_group", "crm_customer_profile"))
@@ -159,7 +164,7 @@ class SalesQuoteIT {
         lowPricePolicy();
         long id = create("20", null);
         command(id, "submit", d.maker);
-        jdbc.update("UPDATE sales_quote SET valid_to=? WHERE id=?", LocalDate.of(2026, 11, 20), id);
+        jdbc.update("UPDATE sales_quote SET valid_to=? WHERE id=?", today.minusDays(1), id);
         assertThat(queries.get(d.actor(d.maker), id)).containsEntry("status", "expired");
         assertThat((List<?>) queries.get(d.actor(d.maker), id).get("allowedActions")).isEmpty();
         jobs.ensure(d.tenant);
@@ -176,7 +181,7 @@ class SalesQuoteIT {
     @Test void expiredIssuedQuoteCannotConvertAndEditingRequiresFreshConfirmation() {
         long id = create("22.60", null);
         command(id, "submit", d.maker);
-        jdbc.update("UPDATE sales_quote SET valid_to=? WHERE id=?", LocalDate.of(2026, 11, 20), id);
+        jdbc.update("UPDATE sales_quote SET valid_to=? WHERE id=?", today.minusDays(1), id);
         assertCode(() -> command(id, "convert", d.maker), "QUOTE_EXPIRED");
         service.update(d.actor(d.maker), id, key(), input("25", null, version(id)));
         assertThat(queries.get(d.actor(d.maker), id)).containsEntry("status", "draft");
@@ -190,7 +195,7 @@ class SalesQuoteIT {
     @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="ERP_B08_CAPACITY",matches="true")
     void fiveHundredQuoteLinesConvertAtomicallyWithoutReservationWithinOneGigabyte() throws Exception {
         var lines=java.util.stream.IntStream.range(0,500).mapToObj(index->new SalesOrderModels.Line(null,s(d.sku),s(d.warehouse),s(d.unit),"1","22.60",null,null,null,"0.13")).toList();
-        var input=new SalesQuoteModels.Input(new SalesOrderModels.Input(s(d.customer),d.day,null,true,"0",lines,List.of(),"五百行报价容量",null,null),LocalDate.of(2026,11,30),null,null);
+        var input=new SalesQuoteModels.Input(new SalesOrderModels.Input(s(d.customer),d.day,null,true,"0",lines,List.of(),"五百行报价容量",null,null),today.plusDays(30),null,null);
         long started=System.nanoTime(),id=id(service.create(d.actor(d.maker),key(),input));
         double createMs=(System.nanoTime()-started)/1e6;
         started=System.nanoTime();command(id,"submit",d.maker);var result=command(id,"convert",d.maker);
@@ -218,7 +223,7 @@ class SalesQuoteIT {
     private SalesQuoteModels.Input input(String price, Long opportunity, Long version, long unit) {
         return new SalesQuoteModels.Input(new SalesOrderModels.Input(s(d.customer), d.day, null, true, "1",
                 List.of(new SalesOrderModels.Line(null, s(d.sku), s(d.warehouse), s(unit), "2", price, null, "1", null, "0.13")),
-                List.of(), "报价冻结与转单验证", null, null), LocalDate.of(2026, 11, 30), opportunity, version);
+                List.of(), "报价冻结与转单验证", null, null), today.plusDays(30), opportunity, version);
     }
     private long create(String price, Long opportunity) { return id(service.create(d.actor(d.maker), key(), input(price, opportunity, null))); }
     private long version(long id) { return jdbc.queryForObject("SELECT version FROM sales_quote WHERE id=?", Long.class, id); }

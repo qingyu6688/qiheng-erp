@@ -23,9 +23,9 @@
 
 ## 界面预览
 
-工作台汇总待办、购销趋势、往来余额和库存金额。以下界面使用虚构演示数据。
+工作台汇总快捷入口、经营指标、待办和公告。以下界面使用虚构演示数据。
 
-[![柒衡 ERP 工作台：快捷入口、关键金额、待办与经营趋势](qiheng-website/public/images/shots/workbench.webp)](https://qiheng.site/experience/)
+[![柒衡 ERP 工作台：快捷入口、关键金额、待办与公告](qiheng-website/public/images/shots/workbench.webp)](https://qiheng.site/experience/)
 
 <details>
 <summary><strong>展开更多界面：销售订单、右侧详情、报价与成本重估</strong></summary>
@@ -34,7 +34,7 @@
 | --- | --- |
 | ![销售订单列表与业务状态](qiheng-website/public/images/shots/orders.webp) | ![订单详情与履约、核销信息](qiheng-website/public/images/shots/detail.webp) |
 | **销售报价** | **成本重估** |
-| ![销售报价单与右侧详情](qiheng-website/public/images/shots/quotes.webp) | ![成本重估预览与差异明细](qiheng-website/public/images/shots/revaluation.webp) |
+| ![销售报价详情：价税合计、有效期与转单结果](qiheng-website/public/images/shots/quotes.webp) | ![成本重估详情：重估前后成本与差异明细](qiheng-website/public/images/shots/revaluation.webp) |
 
 </details>
 

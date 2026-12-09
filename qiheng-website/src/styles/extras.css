@@ -124,7 +124,7 @@ html[lang="en"] .name-meaning dd b { color: var(--ink); }
 .ai-eval-text { flex: 1 1 280px; }
 .ai-eval-text h3 { margin-top: 0; }
 .ai-eval .loop { margin-top: 0; }
-.ai-more { margin-top: 48px; }
+.ai-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 48px; }
 .page-pipeline { margin-top: 64px; }
 .lint-mock .foot, .wiki-mock .foot { flex-wrap: wrap; }
 /* 截图切换时淡出淡入 */

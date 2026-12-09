@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
@@ -9,9 +10,18 @@ import { SITE_URL, SITEMAP_PATHS } from './src/config/site'
 // GitHub Pages 项目站点挂在 /qiheng-erp/ 下；绑定自有域名时用 SITE_BASE=/ 构建
 const base = process.env.SITE_BASE ?? '/qiheng-erp/'
 const outDir = process.env.SITE_OUTPUT_DIR ?? 'dist'
+// public 资源保留文件名，按图片内容生成修订号，让已访问过官网的浏览器也能加载新截图。
+const screenshotDir = fileURLToPath(new URL('./public/images/shots/', import.meta.url))
+const screenshotHash = createHash('sha256')
+for (const name of readdirSync(screenshotDir).filter((name) => name.endsWith('.webp')).sort()) {
+  screenshotHash.update(name)
+  screenshotHash.update(readFileSync(resolve(screenshotDir, name)))
+}
+const screenshotRevision = screenshotHash.digest('hex').slice(0, 12)
 
 export default defineConfig({
   base,
+  define: { 'import.meta.env.VITE_SCREENSHOT_REVISION': JSON.stringify(screenshotRevision) },
   build: { outDir },
   plugins: [vue()],
   resolve: {

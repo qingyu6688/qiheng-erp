@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import CodeBlock from '@/components/CodeBlock.vue'
 import SmartLink from '@/components/SmartLink.vue'
-import { RELEASE_URL, VERSION, repoDoc } from '@/config/site'
+import { DEV_VERSION, REPO, RELEASE_URL, VERSION, repoDoc } from '@/config/site'
 import { canObserve } from '@/hooks/motion'
 import { useSeo } from '@/hooks/useSeo'
 
@@ -34,6 +34,7 @@ const side = [
 const toc = [
   { id: 'download', label: '安装 2.0 候选版' },
   { id: 'source', label: '从源码运行' },
+  { id: 'dev', label: `试用 ${DEV_VERSION} 开发版` },
   { id: 'first', label: '完成第一笔业务' },
   { id: 'ai', label: '启用 AI 服务' },
 ]
@@ -49,6 +50,7 @@ const setupCode = [
   "pwsh -NoProfile -File ./scripts/prepare-local.ps1 -JavaHome 'D:/tools/jdk-21' -RedisDirectory 'D:/tools/redis'",
   'npm --prefix erp-web ci',
 ].join('\n')
+const devCloneCode = `git clone --single-branch ${REPO}.git`
 
 // 右侧“本页内容”随滚动高亮当前章节
 const activeId = ref(toc[0]?.id ?? '')
@@ -85,7 +87,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <main id="main" ref="main" class="doc-main">
       <div class="crumb">文档 / 开始使用</div>
       <h1>快速开始</h1>
-      <p>两种方式任选：直接安装 2.0 候选版部署包，或者在 Windows 上从源码运行。只想先看看效果，可以用<SmartLink href="/demo">在线演示</SmartLink>，无需安装。</p>
+      <p>两种方式任选：直接安装 {{ VERSION }} 部署包，或者在 Windows 上从源码运行。想试用还没发布的 {{ DEV_VERSION }} 功能，见<SmartLink href="/quick-start#dev">试用开发版</SmartLink>。只想先看看效果，可以用<SmartLink href="/demo">在线演示</SmartLink>，无需安装。</p>
 
       <h2 id="download">安装 2.0 候选版</h2>
       <p>从发布页下载部署包和校验文件，先校验再解压。</p>
@@ -97,7 +99,7 @@ onBeforeUnmount(() => observer?.disconnect())
       </table>
       <CodeBlock :code="checksumCode" />
       <p>解压后按部署说明配置 JDK 21、MySQL 8.0.46、Redis 和入口代理，再初始化企业和管理员。</p>
-      <div class="tip warn"><b>候选版提示</b>{{ VERSION }} 是预发布版本，适合试用和验收。正式用于生产前请先在测试环境完成升级演练。</div>
+      <div class="tip warn"><b>候选版提示</b>{{ VERSION }} 是预发布版本，适合试用和验收，不包含 {{ DEV_VERSION }} 开发版新增的功能。正式用于生产前请先在测试环境完成升级演练。</div>
 
       <h2 id="source">在 Windows 从源码运行</h2>
       <p>准备 Git、PowerShell 7、JDK 21、Maven、Node.js 24、npm 和 Redis，启动 MySQL 8.0.46。首次安装请按本机环境说明准备建库与授权账号，在当前终端设置 <code>DB_USERNAME</code> 和 <code>DB_PASSWORD</code>。</p>
@@ -107,6 +109,12 @@ onBeforeUnmount(() => observer?.disconnect())
       <CodeBlock code="pwsh -File ./scripts/project.ps1 web" />
       <p>打开 <code>http://127.0.0.1:5173</code>，企业编码 <code>DEMO</code>，用户名 <code>admin</code>，初始密码见本机私有 <code>.env</code> 中的 <code>ERP_DEV_ADMIN_PASSWORD</code>。</p>
       <div class="tip info"><b>密码不在文档里</b>初始密码只写在你本机的 <code>.env</code>，不会出现在仓库和官网中。</div>
+
+      <h2 id="dev">试用 {{ DEV_VERSION }} 开发版</h2>
+      <p>账期与到期提醒、调价和红字、运杂费进成本、进项发票核对、受控成本重估、销售报价和供应商价格表已经合入 main 分支，还没有发布包。想提前试用，把上一节的 clone 命令换成下面这条，其余步骤不变：</p>
+      <CodeBlock :code="devCloneCode" />
+      <p>这些功能也可以先在<SmartLink href="/demo?to=quotes">在线演示</SmartLink>里查看，无需安装。</p>
+      <div class="tip warn"><b>开发版提示</b>main 分支会继续变动，数据库迁移也会继续增加。只用来试用，不要接入正式数据；验收和上线请等 {{ DEV_VERSION }} 候选版发布。</div>
 
       <h2 id="first">完成第一笔业务</h2>
       <ol>

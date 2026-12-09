@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import SmartLink from '@/components/SmartLink.vue'
 import { REPO } from '@/config/site'
-import { demoConfig, demoTarget } from '@/config/demo'
+import { demoConfig, demoTarget, isDemoPageKey } from '@/config/demo'
 import { prefersReducedMotion } from '@/hooks/motion'
 import { useSeo } from '@/hooks/useSeo'
 import { withBase } from '@/utils/assets'
@@ -19,14 +20,21 @@ useSeo({
 })
 
 const mascot = withBase('mascot.svg')
-const target = demoConfig.url ? demoTarget(demoConfig.url) : null
+const route = useRoute()
+// 预渲染时没有查询参数，先输出演示首页地址；挂载后再按 ?to= 换成具体页面，避免水合时 href 不一致
+const target = ref(demoConfig.url ? demoTarget(demoConfig.url) : null)
 const seconds = ref(COUNTDOWN_SECONDS)
 // 减少动态效果时不自动跳转，只保留“立即进入”；服务端渲染时先按不自动跳转输出
 const autoRedirect = ref(false)
 let timer: number | undefined
 
 onMounted(() => {
-  if (!target || prefersReducedMotion()) {
+  const page = route.query.to
+  if (demoConfig.url && isDemoPageKey(page)) {
+    target.value = demoTarget(demoConfig.url, page)
+  }
+  const destination = target.value
+  if (!destination || prefersReducedMotion()) {
     return
   }
   autoRedirect.value = true
@@ -34,7 +42,7 @@ onMounted(() => {
     seconds.value -= 1
     if (seconds.value <= 0) {
       window.clearInterval(timer)
-      window.location.assign(target)
+      window.location.assign(destination)
     }
   }, 1000)
 })

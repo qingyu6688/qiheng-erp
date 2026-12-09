@@ -2,7 +2,8 @@
 /* 响应式 */
 @media (max-width: 1199px) {
   .hero h1 { font-size: 56px; }
-  .float-card.f1 { left: -12px; }
+  /* 两侧外边距不够时，左卡只能压到“待办”上，干脆不显示 */
+  .float-card.f1 { display: none; }
   .float-card.f2 { right: -12px; }
   .g4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .g3, .license { grid-template-columns: repeat(2, minmax(0, 1fr)); }

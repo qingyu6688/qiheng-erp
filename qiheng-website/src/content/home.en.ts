@@ -1,4 +1,4 @@
-import { RELEASE_URL, REPO, repoDoc } from '@/config/site'
+import { CHANGELOG_URL, DEV_VERSION, RELEASE_URL, REPO, VERSION, repoDoc } from '@/config/site'
 import type { HomeContent } from '@/types/content'
 
 /**
@@ -12,7 +12,7 @@ export const homeEn: HomeContent = {
     ogDescription: 'Orders, stock and accounts that always reconcile. AGPL-3.0, with an optional RAG + LLM Wiki knowledge base and AI assistant.',
   },
   hero: {
-    announce: { tag: '2.1 in development', text: 'Payment terms, price adjustments, freight in cost, invoice matching and more' },
+    announce: { tag: `${DEV_VERSION} in development`, text: 'Payment terms, price adjustments, freight in cost, invoice matching and more, now on main', href: CHANGELOG_URL },
     titleLines: ['Orders, stock and accounts', 'that always reconcile'],
     sub: 'Qiheng ERP is open-source inventory and accounting software for trading, wholesale and light-manufacturing teams. From order, shipment and delivery to payment matching and month-end close, every step leaves a record you can trace.',
     primary: 'Try the live demo',
@@ -23,7 +23,7 @@ export const homeEn: HomeContent = {
       { icon: 'box', title: 'Stock reserved', text: 'Shanghai WH 1 · 120 units' },
       { icon: 'chat', title: 'AI answer, 2 sources cited', text: 'Business rules · User guide' },
     ],
-    shot: { url: 'erp.example.com / Workbench', alt: 'Qiheng ERP workbench with to-dos, KPIs and 12-month trends (interface in Chinese)', label: 'Qiheng ERP workbench' },
+    shot: { url: 'erp.example.com / Workbench', alt: 'Qiheng ERP workbench with shortcuts, KPIs, to-dos and announcements (interface in Chinese)', label: 'Qiheng ERP workbench' },
     phoneAlt: 'Mobile PDA putaway screen: scan the bin and confirm the quantity (interface in Chinese)',
   },
   stack: {
@@ -79,9 +79,10 @@ export const homeEn: HomeContent = {
     ],
   },
   release: {
-    eyebrow: 'New in 2.1',
+    eyebrow: `${DEV_VERSION} in development`,
     title: 'The entries that most often fail to reconcile, now handled in documents',
     lead: 'Payment terms, price changes, freight, supplier invoices and back-dated costs used to live in spreadsheets and manual journals. They now close inside the system.',
+    note: `These features are merged into the main branch and will ship with the ${DEV_VERSION} release candidate. The current download, ${VERSION}, does not include them yet. Try them in the live demo or run main from source.`,
     items: [
       { icon: 'clock', title: 'Payment terms and due dates', desc: 'Net days or month-end terms per customer and supplier, locked when an order is approved. Overdue receivables and upcoming payables raise alerts; aging can be read by due date.' },
       { icon: 'undo', title: 'Price adjustments and credit notes', desc: 'Charge the difference or grant an allowance after delivery or receipt. Invoiced sales adjustments issue a red-letter invoice; balances and cost update together.' },
@@ -91,8 +92,9 @@ export const homeEn: HomeContent = {
       { icon: 'cart', title: 'Quotes, supplier prices and sourceless returns', desc: 'Turn a valid sales quote into an order in one step; supplier price lists drive purchase prices by date and quantity break; returns without an original order go through approval.' },
     ],
     links: [
-      { label: 'Full changelog (Chinese)', href: repoDoc('更新日志.md'), hreflang: 'zh-CN' },
-      { label: 'See sales quotes in the demo', href: '/demo' },
+      { label: 'Full changelog (Chinese)', href: CHANGELOG_URL, hreflang: 'zh-CN' },
+      { label: 'See sales quotes in the demo', href: '/demo?to=quotes' },
+      { label: 'Run the development build', href: '/en#get-started' },
     ],
   },
   ai: {
@@ -142,6 +144,7 @@ export const homeEn: HomeContent = {
     ],
     evaluation: { title: 'Evaluate before you ship', desc: 'A built-in evaluation set measures answer accuracy, citation accuracy and refusal rate.', loop: ['Change the prompt or model', 'Rerun the evaluation', 'Ship only if scores hold'] },
     more: { label: 'AI details (Chinese)', href: '/features/ai', hreflang: 'zh-CN' },
+    demo: { label: 'See sample AI answers', href: '/demo?to=ai' },
   },
   modules: {
     eyebrow: 'Modules',
@@ -168,11 +171,11 @@ export const homeEn: HomeContent = {
     lead: 'The interface is currently in Simplified Chinese.',
     tabsLabel: 'Screenshots',
     shots: [
-      { key: 'workbench', label: 'Workbench', url: 'erp.example.com / Workbench', caption: 'Workbench: to-dos, KPIs and 12-month trends' },
-      { key: 'orders', label: 'Sales orders', url: 'erp.example.com / Sales orders', caption: 'Document list: status tabs, filters and bulk actions' },
-      { key: 'detail', label: 'Order detail', url: 'erp.example.com / SO-C01-202611-000123', caption: 'Document detail: fulfillment, receivables, payments and approval history' },
+      { key: 'orders', label: 'Sales orders', url: 'erp.example.com / Sales orders', caption: 'Document list: status tabs with counts, fulfillment and settlement at a glance' },
+      { key: 'detail', label: 'Order detail', url: 'erp.example.com / XS-20261113-003', caption: 'Document detail: shipping, delivery and payment progress with stock reservations' },
       { key: 'quotes', label: 'Sales quotes', url: 'erp.example.com / Sales quotes', caption: 'Sales quotes: validity, totals and conversion status at a glance' },
-      { key: 'revaluation', label: 'Cost revaluation', url: 'erp.example.com / Cost revaluation', caption: 'Cost revaluation: preview the difference, post only after approval' },
+      { key: 'revaluation', label: 'Cost revaluation', url: 'erp.example.com / Cost revaluation', caption: 'Cost revaluation: calculate the stock cost difference, adjust only after approval' },
+      { key: 'workbench', label: 'Workbench', url: 'erp.example.com / Workbench', caption: 'Workbench: shortcuts, KPIs, to-dos and announcements' },
     ],
   },
   architecture: {
@@ -231,21 +234,21 @@ export const homeEn: HomeContent = {
   getStarted: {
     eyebrow: 'Get started',
     title: 'Two ways to run it',
-    lead: 'Install the 2.0 preview on a server, or run it from source on Windows.',
+    lead: `Install the ${VERSION} preview on a server, or run it from source on Windows.`,
     cards: [
       {
         icon: 'download',
-        title: 'Install the 2.0 preview',
-        desc: 'Download the deployment package and its SHA-256 checksum from the release page. Verify and unzip it, then set up JDK 21, MySQL 8.0.46, Redis and a reverse proxy, and create the company and administrator.',
-        code: '# PowerShell: compare with the value in the .sha256 file\nGet-FileHash .\\qiheng-erp-2.0.0-rc.1.zip -Algorithm SHA256',
+        title: `Install ${VERSION}`,
+        desc: `Download the deployment package and its SHA-256 checksum from the release page. Verify and unzip it, then set up JDK 21, MySQL 8.0.46, Redis and a reverse proxy, and create the company and administrator. This preview does not include the ${DEV_VERSION} features yet.`,
+        code: `# PowerShell: compare with the value in the .sha256 file\nGet-FileHash .\\qiheng-erp-${VERSION}.zip -Algorithm SHA256`,
         links: [{ label: 'Release page', href: RELEASE_URL, primary: true }, { label: 'Deployment guide (Chinese)', href: repoDoc('运维/部署说明.md'), hreflang: 'zh-CN' }],
       },
       {
         icon: 'api',
         title: 'Run from source on Windows',
         desc: 'You need Git, PowerShell 7, JDK 21, Maven, Node.js 24, npm and Redis, plus MySQL 8.0.46. Set `DB_USERNAME` and `DB_PASSWORD` in your shell first.',
-        code: "git clone --branch v2.0.0-rc.1 --single-branch https://github.com/qingyu6688/qiheng-erp.git\ncd qiheng-erp\n# Use your own JDK and Redis paths\npwsh -NoProfile -File ./scripts/prepare-local.ps1 -JavaHome 'D:/tools/jdk-21' -RedisDirectory 'D:/tools/redis'\nnpm --prefix erp-web ci",
-        note: 'Then run `pwsh -File ./scripts/project.ps1 server` and `pwsh -File ./scripts/project.ps1 web` in two terminals and open `http://127.0.0.1:5173`. Sign in to tenant `DEMO` as `admin`; the initial password is `ERP_DEV_ADMIN_PASSWORD` in your local `.env`.',
+        code: `git clone --branch v${VERSION} --single-branch ${REPO}.git\ncd qiheng-erp\n# Use your own JDK and Redis paths\npwsh -NoProfile -File ./scripts/prepare-local.ps1 -JavaHome 'D:/tools/jdk-21' -RedisDirectory 'D:/tools/redis'\nnpm --prefix erp-web ci`,
+        note: `Then run \`pwsh -File ./scripts/project.ps1 server\` and \`pwsh -File ./scripts/project.ps1 web\` in two terminals and open \`http://127.0.0.1:5173\`. Sign in to tenant \`DEMO\` as \`admin\`; the initial password is \`ERP_DEV_ADMIN_PASSWORD\` in your local \`.env\`. To try the ${DEV_VERSION} development build, drop \`--branch v${VERSION}\` from the clone command. It is for evaluation only, not production data.`,
         links: [{ label: 'README (English)', href: `${REPO}#english` }],
       },
     ],

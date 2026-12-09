@@ -1,7 +1,10 @@
-import { REPO, repoDoc } from '@/config/site'
+import { CHANGELOG_URL, DEV_VERSION, REPO, VERSION, repoDoc } from '@/config/site'
 import type { HomeContent } from '@/types/content'
 
-/** 中文首页文案。数字按 v2.0.0-rc.1 标签核对，示例客户、单号、金额均为虚构数据 */
+/**
+ * 中文首页文案。统计数字按 main 分支核对（2026-12，迁移到 V113），示例客户、单号、金额均为虚构数据。
+ * “2.1 新增”里的功能还没有发布包，公告和说明都指向更新日志；发布后同步改 config/site.ts。
+ */
 export const homeZh: HomeContent = {
   seo: {
     title: '柒衡 ERP — 开源进销存与业财一体化系统',
@@ -9,7 +12,7 @@ export const homeZh: HomeContent = {
     ogDescription: '采购、仓库、销售、财务记在同一本账上。AGPL-3.0 开源，含 RAG + LLM Wiki 知识库与 AI 助手。',
   },
   hero: {
-    announce: { tag: '2.1 开发版', text: '账期提醒、调价红字、运杂费进成本、进项核对等 8 项业务能力' },
+    announce: { tag: `${DEV_VERSION} 开发版`, text: '账期提醒、调价红字、运杂费进成本等 8 项能力已合入主分支', href: CHANGELOG_URL },
     titleLines: ['采购、仓库、销售、财务', '记在同一本账上'],
     sub: '柒衡 ERP 是面向商贸、批发与轻制造团队的开源进销存和业财管理系统。从下单、发货、签收到收款核销、月末关账，每一步都有据可查。',
     primary: '在线演示',
@@ -20,7 +23,7 @@ export const homeZh: HomeContent = {
       { icon: 'box', title: '库存已预留', text: '上海一号仓 · 120 件' },
       { icon: 'chat', title: 'AI 回答附 2 条出处', text: '业务规则 · 用户使用手册' },
     ],
-    shot: { url: 'erp.example.com / 工作台', alt: '柒衡 ERP 工作台：待办、经营指标与近 12 个月趋势', label: '柒衡 ERP 工作台界面' },
+    shot: { url: 'erp.example.com / 工作台', alt: '柒衡 ERP 工作台：快捷入口、经营指标、待办和公告', label: '柒衡 ERP 工作台界面' },
     phoneAlt: '移动端 PDA 上架作业：扫描库位并确认数量',
   },
   stack: {
@@ -76,9 +79,10 @@ export const homeZh: HomeContent = {
     ],
   },
   release: {
-    eyebrow: '2.1 新增',
+    eyebrow: `${DEV_VERSION} 开发版`,
     title: '把日常最容易对不上的几笔账做细',
     lead: '账期、调价、运费、进项发票、补录成本，这些平时靠表格和手工凭证兜底的事，现在都在单据里闭环。',
+    note: `以下功能已合入 main 分支，将随 ${DEV_VERSION} 候选版发布，目前可下载的 ${VERSION} 还不包含。想先看效果，可以打开在线演示，或从 main 分支源码运行。`,
     items: [
       { icon: 'clock', title: '账期与到期提醒', desc: '客户、供应商按天或月结设置账期，订单审批时锁定。应收逾期、应付即将到期自动提醒，账龄可以按到期日看。' },
       { icon: 'undo', title: '调价、折让与红字', desc: '签收或收货后补差价、给折让都有单据；已开票的销售调价联动红字发票，往来和成本一起更正。' },
@@ -88,8 +92,9 @@ export const homeZh: HomeContent = {
       { icon: 'cart', title: '报价、采购价与无原单退货', desc: '销售报价在有效期内一键转订单；供应商价格表按有效期和数量阶梯给采购订单取价；没有原单的退货也能走审批入库。' },
     ],
     links: [
-      { label: '查看完整更新日志', href: repoDoc('更新日志.md') },
-      { label: '在演示里看销售报价', href: '/demo' },
+      { label: '查看完整更新日志', href: CHANGELOG_URL },
+      { label: '在演示里看销售报价', href: '/demo?to=quotes' },
+      { label: '从源码运行开发版', href: '/quick-start#dev' },
     ],
   },
   ai: {
@@ -139,6 +144,7 @@ export const homeZh: HomeContent = {
     ],
     evaluation: { title: '上线前先评测', desc: '内置评测集，衡量回答正确率、引用准确率和拒答率。', loop: ['改提示词或换模型', '重跑评测集', '分数不降才发布'] },
     more: { label: '了解 AI 能力', href: '/features/ai' },
+    demo: { label: '看 AI 回答样例', href: '/demo?to=ai' },
   },
   modules: {
     eyebrow: '功能模块',
@@ -164,11 +170,12 @@ export const homeZh: HomeContent = {
     title: '高密度、可扫读，为每天录单对账的人设计',
     tabsLabel: '界面截图',
     shots: [
-      { key: 'workbench', label: '工作台', url: 'erp.example.com / 工作台', caption: '工作台：待办、经营指标与近 12 个月趋势' },
-      { key: 'orders', label: '销售订单', url: 'erp.example.com / 销售订单', caption: '单据列表：状态页签、筛选、批量操作' },
-      { key: 'detail', label: '订单详情', url: 'erp.example.com / SO-C01-202611-000123', caption: '单据详情：履约、应收、收款进度和审批记录' },
+      // 首屏已经展示工作台，图集从单据列表开始，工作台放最后
+      { key: 'orders', label: '销售订单', url: 'erp.example.com / 销售订单', caption: '单据列表：状态页签带计数，履约和结算进度直接看' },
+      { key: 'detail', label: '订单详情', url: 'erp.example.com / XS-20261113-003', caption: '单据详情：发货、签收、核销进度和库存预留' },
       { key: 'quotes', label: '销售报价', url: 'erp.example.com / 销售报价', caption: '销售报价：有效期、价税合计和转单状态一目了然' },
-      { key: 'revaluation', label: '成本重估', url: 'erp.example.com / 成本重估', caption: '成本重估：先看差额，审批后才追加调整' },
+      { key: 'revaluation', label: '成本重估', url: 'erp.example.com / 成本重估', caption: '成本重估：先算出库存成本差额，审批后才执行调整' },
+      { key: 'workbench', label: '工作台', url: 'erp.example.com / 工作台', caption: '工作台：快捷入口、经营指标、待办和公告' },
     ],
   },
   architecture: {
