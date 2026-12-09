@@ -152,10 +152,23 @@ function tradeSummary(): Row {
   return { asOf: snapshotTime, dataSource: 'primary', sales: amounts('shipments'), purchase: amounts('goods-receipts'), receivable: money(sum(agingRows('shipments', {}), 'openAmount')), inventory: money(inventoryRows().reduce((value: number, row: InventoryBalance) => value + Number(row.costAmount), 0)), trend }
 }
 
+/**
+ * 工作台公告样例，内容均为虚构。confirmed 为 true，详情里不出现“确认已读”按钮，
+ * 访客不会触发写请求。
+ */
+const demoNotices = [
+  { id: '97101', title: '11 月 25 日月结，请提前完成过账', level: 'important', publishAt: snapshotDate + 'T08:30:00+08:00',
+    content: '本月 25 日 18:00 后关闭 2026-11 期间。请各仓在此之前完成收货、发货和退货过账，财务于 26 日核对往来与库存。（虚构公告样例）' },
+  { id: '97102', title: '销售报价上线，有效期内可转订单', level: 'normal', publishAt: '2026-11-18T10:00:00+08:00',
+    content: '销售报价支持有效期和价税合计校验，客户确认后在报价详情中转为销售订单。（虚构公告样例）' },
+  { id: '97103', title: '武汉中心仓 22 日盘点，暂停上架', level: 'normal', publishAt: '2026-11-16T09:00:00+08:00',
+    content: '盘点期间收货照常登记，上架任务顺延到盘点完成后执行。（虚构公告样例）' },
+]
+
 function workbench(): Row {
   const pending = documents.filter((row) => row.status === 'pending')
   const todos = pending.map((row) => ({ id: row.id, kind: row.kind, label: row.kind === 'sales-orders' ? '待审核销售订单' : '待审核采购订单', documentNo: row.documentNo, partnerName: row.partnerName, amount: row.totalAmount, businessDate: row.businessDate, url: '/' + row.kind + '/' + row.id }))
-  return { asOf: snapshotTime, blocks: ['sales-orders', 'purchase-orders'].map((kind) => ({ key: kind, label: kind === 'sales-orders' ? '销售待审核' : '采购待审核', count: todos.filter((row) => row.kind === kind).length, url: '/' + kind + '?status=pending' })), todos, announcements: [], inventoryAlerts: [], periods: [{ id: '1', period: '2026-11', status: 'open', startDate: '2026-11-01', endDate: '2026-11-30' }], recentActions: [] }
+  return { asOf: snapshotTime, blocks: ['sales-orders', 'purchase-orders'].map((kind) => ({ key: kind, label: kind === 'sales-orders' ? '销售待审核' : '采购待审核', count: todos.filter((row) => row.kind === kind).length, url: '/' + kind + '?status=pending' })), todos, announcements: demoNotices.map(({ id, title, level, publishAt }) => ({ id, title, level, publishAt })), inventoryAlerts: [], periods: [{ id: '1', period: '2026-11', status: 'open', startDate: '2026-11-01', endDate: '2026-11-30' }], recentActions: [] }
 }
 
 function readEndpoint(path: string, params: Params): unknown {
@@ -166,6 +179,11 @@ function readEndpoint(path: string, params: Params): unknown {
   if (path === '/system/version') return { apiMajor: 2 }
   if (path === '/auth/me') return demoSession
   if (path === '/workbench/summary') return workbench()
+  const notice = /^\/notify\/notices\/(\d+)$/.exec(path)
+  if (notice) {
+    const value = demoNotices.find((row) => row.id === notice[1])
+    return value ? { ...value, confirmed: true } : undefined
+  }
   if (path === '/workbench/trade-summary') return tradeSummary()
   // 演示公司资料齐全，不显示上线清单
   if (path === '/workbench/setup') return { completed: true, steps: [] }

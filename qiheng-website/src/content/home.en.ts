@@ -23,7 +23,7 @@ export const homeEn: HomeContent = {
       { icon: 'box', title: 'Stock reserved', text: 'Shanghai WH 1 · 120 units' },
       { icon: 'chat', title: 'AI answer, 2 sources cited', text: 'Business rules · User guide' },
     ],
-    shot: { url: 'erp.example.com / Workbench', alt: 'Qiheng ERP workbench with to-dos, KPIs and 12-month trends (interface in Chinese)', label: 'Qiheng ERP workbench' },
+    shot: { url: 'erp.example.com / Workbench', alt: 'Qiheng ERP workbench with shortcuts, KPIs, to-dos and announcements (interface in Chinese)', label: 'Qiheng ERP workbench' },
     phoneAlt: 'Mobile PDA putaway screen: scan the bin and confirm the quantity (interface in Chinese)',
   },
   stack: {
@@ -175,7 +175,7 @@ export const homeEn: HomeContent = {
       { key: 'detail', label: 'Order detail', url: 'erp.example.com / XS-20261113-003', caption: 'Document detail: shipping, delivery and payment progress with stock reservations' },
       { key: 'quotes', label: 'Sales quotes', url: 'erp.example.com / Sales quotes', caption: 'Sales quotes: validity, totals and conversion status at a glance' },
       { key: 'revaluation', label: 'Cost revaluation', url: 'erp.example.com / Cost revaluation', caption: 'Cost revaluation: calculate the stock cost difference, adjust only after approval' },
-      { key: 'workbench', label: 'Workbench', url: 'erp.example.com / Workbench', caption: 'Workbench: to-dos, KPIs and 12-month trends' },
+      { key: 'workbench', label: 'Workbench', url: 'erp.example.com / Workbench', caption: 'Workbench: shortcuts, KPIs, to-dos and announcements' },
     ],
   },
   architecture: {

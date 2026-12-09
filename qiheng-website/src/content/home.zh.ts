@@ -23,7 +23,7 @@ export const homeZh: HomeContent = {
       { icon: 'box', title: '库存已预留', text: '上海一号仓 · 120 件' },
       { icon: 'chat', title: 'AI 回答附 2 条出处', text: '业务规则 · 用户使用手册' },
     ],
-    shot: { url: 'erp.example.com / 工作台', alt: '柒衡 ERP 工作台：待办、经营指标与近 12 个月趋势', label: '柒衡 ERP 工作台界面' },
+    shot: { url: 'erp.example.com / 工作台', alt: '柒衡 ERP 工作台：快捷入口、经营指标、待办和公告', label: '柒衡 ERP 工作台界面' },
     phoneAlt: '移动端 PDA 上架作业：扫描库位并确认数量',
   },
   stack: {
@@ -175,7 +175,7 @@ export const homeZh: HomeContent = {
       { key: 'detail', label: '订单详情', url: 'erp.example.com / XS-20261113-003', caption: '单据详情：发货、签收、核销进度和库存预留' },
       { key: 'quotes', label: '销售报价', url: 'erp.example.com / 销售报价', caption: '销售报价：有效期、价税合计和转单状态一目了然' },
       { key: 'revaluation', label: '成本重估', url: 'erp.example.com / 成本重估', caption: '成本重估：先算出库存成本差额，审批后才执行调整' },
-      { key: 'workbench', label: '工作台', url: 'erp.example.com / 工作台', caption: '工作台：待办、经营指标与近 12 个月趋势' },
+      { key: 'workbench', label: '工作台', url: 'erp.example.com / 工作台', caption: '工作台：快捷入口、经营指标、待办和公告' },
     ],
   },
   architecture: {

@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import SmartLink from '@/components/SmartLink.vue'
-import { REPO } from '@/config/site'
+import { DEV_VERSION, REPO } from '@/config/site'
 import { demoConfig } from '@/config/demo'
 import { useLocale } from '@/hooks/useLocale'
 import { spyKey } from '@/hooks/useScrollSpy'
@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
   <header ref="navEl" class="nav" :class="{ 'is-scrolled': scrolled, 'is-open': sheetOpen, 'has-panel-open': openKey !== null }">
     <div class="nav-bar">
       <SmartLink class="brand" :href="homePath" :aria-label="chrome.home">
-        <img class="logo-mark" :src="mascot" alt="" width="32" height="32" /><span>{{ chrome.brand }}</span><span class="ver">2.0</span>
+        <img class="logo-mark" :src="mascot" alt="" width="32" height="32" /><span>{{ chrome.brand }}</span><span class="ver">{{ DEV_VERSION }}</span>
       </SmartLink>
       <span class="nav-sep" aria-hidden="true"></span>
       <nav class="nav-links" :class="{ 'has-hover': pill.visible }" :aria-label="chrome.mainNav" @mouseleave="openKey === null && hidePill()">

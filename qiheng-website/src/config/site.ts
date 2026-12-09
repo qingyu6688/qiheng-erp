@@ -5,7 +5,10 @@ export const SITE_URL = 'https://qiheng.site'
 /** 当前可下载的最新版本，下载、校验和 clone 命令都用它 */
 export const VERSION = '2.0.0-rc.2'
 export const RELEASE_URL = `${REPO}/releases/tag/v${VERSION}`
-/** main 分支上开发中、还没有发布包的版本。发布后把 VERSION 改成对应标签，并删掉页面上的“开发版”说明 */
+/**
+ * 当前产品版本线，导航栏标志旁的版本徽标也用它。对应 main 分支上开发中、还没有发布包的版本；
+ * 发布后把 VERSION 改成对应标签，并删掉页面上的“开发版”说明。
+ */
 export const DEV_VERSION = '2.1'
 
 /** 预渲染并写入站点地图的页面，与 router/routes.ts 保持一致 */
