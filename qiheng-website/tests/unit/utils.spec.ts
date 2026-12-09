@@ -48,9 +48,17 @@ describe('截图地址', () => {
   it('桌面截图 1440 / 2880 宽，PDA 截图 344 / 688 宽', () => {
     // 地址带部署时的 base，GitHub Pages 上为 /qiheng-erp/
     const base = import.meta.env.BASE_URL
-    expect(shotSrc('orders')).toBe(`${base}images/shots/orders.webp`)
-    expect(shotSrcset('orders')).toBe(`${base}images/shots/orders.webp 1440w, ${base}images/shots/orders@2x.webp 2880w`)
-    expect(shotSrcset('pda')).toContain('pda@2x.webp 688w')
+    const revision = new URL(shotSrc('orders'), 'https://example.test').searchParams.get('v')
+    expect(shotSrc('orders')).toBe(`${base}images/shots/orders.webp?v=${revision}`)
+    expect(shotSrcset('orders')).toBe(`${base}images/shots/orders.webp?v=${revision} 1440w, ${base}images/shots/orders@2x.webp?v=${revision} 2880w`)
+    expect(shotSrcset('pda')).toContain(`pda@2x.webp?v=${revision} 688w`)
+  })
+
+  it('每个清晰度都带图片内容修订号，避免替换同名截图后继续命中旧缓存', () => {
+    const sources = shotSrcset('workbench').split(', ').map((item) => item.split(' ')[0]!)
+    const revisions = sources.map((source) => new URL(source, 'https://example.test').searchParams.get('v'))
+    expect(revisions[0]).toMatch(/^[a-f0-9]{12}$/)
+    expect(revisions[1]).toBe(revisions[0])
   })
 })
 

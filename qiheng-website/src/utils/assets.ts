@@ -18,11 +18,11 @@ export function shotSize(key: ShotKey): { width: number; height: number } {
 
 /** 界面截图的 1 倍图地址 */
 export function shotSrc(key: ShotKey): string {
-  return withBase(`images/shots/${key}.webp`)
+  return `${withBase(`images/shots/${key}.webp`)}?v=${import.meta.env.VITE_SCREENSHOT_REVISION}`
 }
 
 /** 截图的 srcset：1 倍、2 倍两档，宽度分别为 1440 和 2880（PDA 为 344 和 688） */
 export function shotSrcset(key: ShotKey): string {
   const { width } = shotSize(key)
-  return `${shotSrc(key)} ${width}w, ${withBase(`images/shots/${key}@2x.webp`)} ${width * 2}w`
+  return `${shotSrc(key)} ${width}w, ${withBase(`images/shots/${key}@2x.webp`)}?v=${import.meta.env.VITE_SCREENSHOT_REVISION} ${width * 2}w`
 }
