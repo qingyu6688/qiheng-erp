@@ -451,6 +451,43 @@ defineExpose({ refresh: load })
 </script>
 <template>
   <section class="panel table-panel document-browser" :aria-busy="loading">
+    <div class="document-list-head">
+      <div class="document-status-tabs" role="tablist" aria-label="按状态筛选">
+        <button type="button" role="tab" :aria-selected="filter.status === ''" @click="state('')">
+          全部 <span>{{ totalCount }}</span>
+        </button>
+        <button
+          v-for="status in spec.states"
+          :key="status"
+          type="button"
+          role="tab"
+          :aria-selected="filter.status === status"
+          @click="state(status)"
+        >
+          {{ documentStateLabel(kind, status) }} <span>{{ counts[status] ?? 0 }}</span>
+        </button>
+      </div>
+      <TableToolbar
+        :columns="arrangedColumns"
+        :hidden="hidden"
+        :busy="loading"
+        @refresh="refresh"
+        @toggle-column="toggleColumn"
+        @move-column="(key, direction) => moveColumn(arrangedColumns, key, direction)"
+        @fix-column="fixColumn"
+        @reset-columns="resetColumns"
+      >
+        <el-button
+          v-if="exportable"
+          :icon="Download"
+          :disabled="!activeQuery"
+          :loading="exporting"
+          title="导出本页订单扩展字段"
+          @click="downloadFields"
+          >导出本页</el-button
+        >
+      </TableToolbar>
+    </div>
     <QueryForm
       :expanded="expanded"
       :expandable="hasAdvanced"
@@ -561,43 +598,6 @@ defineExpose({ refresh: load })
         </div>
       </template>
     </QueryForm>
-    <div class="document-list-head">
-      <div class="document-status-tabs" role="tablist" aria-label="按状态筛选">
-        <button type="button" role="tab" :aria-selected="filter.status === ''" @click="state('')">
-          全部 <span>{{ totalCount }}</span>
-        </button>
-        <button
-          v-for="status in spec.states"
-          :key="status"
-          type="button"
-          role="tab"
-          :aria-selected="filter.status === status"
-          @click="state(status)"
-        >
-          {{ documentStateLabel(kind, status) }} <span>{{ counts[status] ?? 0 }}</span>
-        </button>
-      </div>
-      <TableToolbar
-        :columns="arrangedColumns"
-        :hidden="hidden"
-        :busy="loading"
-        @refresh="refresh"
-        @toggle-column="toggleColumn"
-        @move-column="(key, direction) => moveColumn(arrangedColumns, key, direction)"
-        @fix-column="fixColumn"
-        @reset-columns="resetColumns"
-      >
-        <el-button
-          v-if="exportable"
-          :icon="Download"
-          :disabled="!activeQuery"
-          :loading="exporting"
-          title="导出本页订单扩展字段"
-          @click="downloadFields"
-          >导出本页</el-button
-        >
-      </TableToolbar>
-    </div>
     <el-alert v-if="error" type="error" :title="error" :closable="false" />
     <DocumentBatchBar
       v-if="batchKind"

@@ -272,6 +272,11 @@ async function submit(): Promise<void> {
       <div class="login-introduction">
         <h2>柒衡 ERP</h2>
         <p>采购、销售、库存与财务协同管理</p>
+        <ul class="login-points">
+          <li>单据过账后只能冲销，每一笔都能追到来源</li>
+          <li>库存、往来、资金和总账按同一套事实记账</li>
+          <li>多公司、多仓库，按部门和岗位控制可见范围</li>
+        </ul>
       </div>
     </aside>
     <section class="login-form-wrap" aria-labelledby="login-title">
@@ -472,16 +477,29 @@ async function submit(): Promise<void> {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   min-height: 100dvh;
   color: var(--erp-text-1);
-  background: var(--erp-fill-1);
+  background: var(--erp-canvas);
 }
 
+/* 左侧品牌区：深藏青底 + 很淡的网格线，像账本的格子 */
 .login-identity {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
+  margin: 8px 0 8px 8px;
   padding: 32px clamp(24px, 4vw, 64px);
-  border-inline-end: 1px solid var(--erp-primary-2);
-  background: var(--erp-primary-1);
+  overflow: hidden;
+  border-radius: var(--erp-radius-lg);
+  color: #fff;
+  background:
+    linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(120% 80% at 100% 100%, #2a5bd7 0, transparent 60%),
+    #14213d;
+}
+
+.login-brand :deep(.brand) {
+  color: #fff;
 }
 
 .login-brand {
@@ -499,18 +517,47 @@ async function submit(): Promise<void> {
 
 .login-introduction h2 {
   margin: 0;
-  color: var(--erp-primary-7);
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 600;
-  line-height: 1.4;
+  color: #fff;
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 
 .login-introduction p {
   max-width: 22em;
   margin: 0;
-  color: var(--erp-text-2);
+  color: rgb(255 255 255 / 78%);
   font-size: 16px;
   line-height: 1.8;
+}
+
+.login-points {
+  display: grid;
+  gap: 12px;
+  max-width: 26em;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+  list-style: none;
+  color: rgb(255 255 255 / 86%);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.login-points li {
+  display: flex;
+  gap: 10px;
+}
+
+.login-points li::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: #8fb0ff;
 }
 
 .login-form-wrap {
@@ -526,10 +573,11 @@ async function submit(): Promise<void> {
 
 .login-form-content {
   width: min(100%, 432px);
-  padding: 32px;
-  border: 1px solid var(--erp-border-1);
+  padding: 36px 36px 32px;
+  border: 1px solid rgb(23 37 64 / 6%);
   border-radius: var(--erp-radius-lg);
-  background: var(--erp-bg);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-3);
 }
 
 .login-form-content h1 {
@@ -555,7 +603,7 @@ async function submit(): Promise<void> {
 
 .login-form-content .login-submit {
   width: 100%;
-  height: var(--erp-control, 32px);
+  height: 40px;
   margin: 4px 0 0;
   border-radius: var(--erp-radius);
   font-weight: 500;
@@ -630,9 +678,16 @@ async function submit(): Promise<void> {
   }
 
   .login-identity {
+    margin: 0;
     padding: 24px;
     border: 0;
+    border-radius: 0;
+    color: var(--erp-text-1);
     background: var(--erp-bg);
+  }
+
+  .login-brand :deep(.brand) {
+    color: var(--erp-text-1);
   }
 
   .login-introduction {
@@ -649,6 +704,7 @@ async function submit(): Promise<void> {
     width: min(100%, 384px);
     padding: 0;
     border: 0;
+    box-shadow: none;
   }
 
   .login-version {

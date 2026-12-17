@@ -1,7 +1,7 @@
 @forward 'element-plus/theme-chalk/src/common/var.scss' with (
   $colors: (
     'primary': (
-      'base': #165dff,
+      'base': #2a5bd7,
     ),
     'success': (
       'base': #0b7a26,
@@ -20,26 +20,26 @@
     ),
   ),
   $text-color: (
-    'primary': #1d2129,
-    'regular': #1d2129,
-    'secondary': #4e5969,
-    'placeholder': #6b7380,
-    'disabled': #86909c,
+    'primary': #18202c,
+    'regular': #1f2733,
+    'secondary': #4b5565,
+    'placeholder': #5b6474,
+    'disabled': #8a93a1,
   ),
   $border-color: (
-    '': #c9cdd4,
-    'light': #e5e6eb,
-    'lighter': #f2f3f5,
-    'extra-light': #f7f8fa,
+    '': #d3d8e0,
+    'light': #e3e7ed,
+    'lighter': #edf0f4,
+    'extra-light': #f5f7f9,
   ),
   $bg-color: (
     '': #ffffff,
-    'page': #f3f5f8,
+    'page': #e9edf2,
     'overlay': #ffffff,
   ),
   $fill-color: (
-    '': #f2f3f5,
-    'light': #f7f8fa,
+    '': #eff2f6,
+    'light': #f5f7fa,
     'lighter': #fafbfc,
     'blank': #ffffff,
   ),
@@ -49,7 +49,8 @@
     'round': 20px,
   ),
   $common-component-size: (
-    'large': 36px,
+    'large': 38px,
+    'default': 34px,
   ),
   $table-padding: (
     'large': 8px 0,
@@ -99,21 +100,21 @@
 @use 'element-plus/theme-chalk/src/cascader-panel.scss';
 
 :root {
-  --erp-primary-1: #e8f3ff;
-  --erp-primary-2: #bedaff;
-  --erp-primary-3: #94bfff;
-  --erp-primary-5: #4080ff;
+  --erp-primary-1: #edf2fd;
+  --erp-primary-2: #d3dff8;
+  --erp-primary-3: #a3bbef;
+  --erp-primary-5: #5580e2;
   --erp-primary-6: var(--el-color-primary);
-  --erp-primary-7: #0e42d2;
+  --erp-primary-7: #1f47b0;
 
   --erp-success-bright: #00b42a;
-  --erp-success-bg: #e8ffea;
+  --erp-success-bg: #e8f6ed;
   --erp-success-text: var(--el-color-success);
   --erp-warning-bright: #ff7d00;
-  --erp-warning-bg: #fff7e8;
+  --erp-warning-bg: #fdf3e4;
   --erp-warning-text: var(--el-color-warning);
   --erp-danger-bright: #f53f3f;
-  --erp-danger-bg: #ffece8;
+  --erp-danger-bg: #fdecee;
   --erp-danger-text: var(--el-color-danger);
 
   --erp-text-1: var(--el-text-color-primary);
@@ -133,34 +134,76 @@
   --erp-radius-card: 12px;
   --erp-radius-lg: 16px;
   --erp-radius-pill: 999px;
-  --erp-shadow-1: 0 1px 2px rgb(29 33 41 / 4%), 0 1px 3px rgb(29 33 41 / 4%);
-  --erp-shadow-2: 0 6px 16px rgb(29 33 41 / 8%);
-  --erp-shadow-3: 0 12px 32px rgb(29 33 41 / 12%);
+  // 阴影带一点藏青色，和冷灰画布同一色相，不用纯黑
+  --erp-shadow-1: 0 1px 2px rgb(23 37 64 / 5%), 0 1px 1px rgb(23 37 64 / 3%);
+  --erp-shadow-2: 0 8px 20px -6px rgb(23 37 64 / 14%), 0 2px 6px rgb(23 37 64 / 6%);
+  --erp-shadow-3: 0 18px 40px -12px rgb(23 37 64 / 24%), 0 4px 12px rgb(23 37 64 / 8%);
+  --erp-ring: 0 0 0 3px rgb(42 91 215 / 16%);
+  // 三层表面：画布（侧栏所在）→ 工作纸（顶栏与内容区）→ 卡片
   --erp-page: var(--el-bg-color-page);
+  --erp-canvas: var(--el-bg-color-page);
+  --erp-sheet: #f6f8fa;
+  --erp-surface: var(--el-bg-color);
+  --erp-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Mono', Consolas, var(--erp-font);
 
   --erp-control: var(--el-component-size);
-  --erp-row: 40px;
-  --erp-editor-row: 36px;
+  --erp-row: 44px;
+  --erp-editor-row: 38px;
   --erp-rail: 64px;
   --erp-menu: 224px;
   --erp-top: 56px;
   --erp-tabs: 36px;
   --erp-ease: cubic-bezier(0.34, 0.69, 0.1, 1);
-  --erp-font: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --erp-font: 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    system-ui, sans-serif;
 }
 
 :root[data-density='compact'] {
   --erp-control: var(--el-component-size-small);
-  --erp-row: 32px;
+  --erp-row: 36px;
 }
 
 :root[data-density='comfortable'] {
   --erp-control: var(--el-component-size-large);
-  --erp-row: 48px;
+  --erp-row: 52px;
 }
 
 .el-button + .el-button {
   margin-left: 8px;
+}
+
+// 按钮：中等字重、轻微按压反馈；主按钮带一层内高光，看起来是“按得下去”的
+.el-button {
+  font-weight: 500;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    border-color var(--el-transition-duration-fast),
+    color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast),
+    transform 80ms;
+}
+
+.el-button:not(.is-text, .is-link, .is-disabled):active {
+  transform: translateY(1px);
+}
+
+.el-button:not(.is-text, .is-link, .el-button--primary, .el-button--danger) {
+  box-shadow: var(--erp-shadow-1);
+}
+
+.el-button--primary:where(:not(.is-plain, .is-text, .is-link, .is-dashed)) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    0 1px 2px rgb(31 71 176 / 30%);
+}
+
+// 输入类控件：聚焦时主色描边加一圈浅色光晕
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow:
+    0 0 0 1px var(--el-color-primary) inset,
+    var(--erp-ring) !important;
 }
 
 .el-button:focus-visible {
@@ -194,9 +237,9 @@
 }
 
 .el-table {
-  --el-table-header-bg-color: var(--erp-fill-1);
-  --el-table-header-text-color: var(--erp-text-3);
-  --el-table-row-hover-bg-color: var(--erp-fill-1);
+  --el-table-header-bg-color: #f8f9fb;
+  --el-table-header-text-color: var(--erp-text-2);
+  --el-table-row-hover-bg-color: #f4f7fd;
   --el-table-current-row-bg-color: var(--erp-primary-1);
   --el-table-border-color: var(--erp-divider);
 }
@@ -227,8 +270,13 @@
 }
 
 .el-table thead th {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.el-table thead th .cell {
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

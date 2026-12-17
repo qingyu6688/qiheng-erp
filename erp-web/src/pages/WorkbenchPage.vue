@@ -479,26 +479,41 @@ onScopeDispose(() => {
 .shortcut-grid a {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 6px 8px;
-  border: 1px solid var(--el-border-color-light);
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
   border-radius: var(--erp-radius);
+  background: var(--el-fill-color-light);
   color: var(--erp-text-1);
+  font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    border-color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast),
+    transform var(--el-transition-duration-fast);
 }
+/* 快捷入口：平时是浅灰方块，悬停时浮起成白卡片 */
 .shortcut-grid a:hover {
-  border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
+  border-color: var(--erp-divider);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-2);
+  color: var(--erp-primary-7);
+  transform: translateY(-1px);
+}
+.shortcut-grid a:active {
+  transform: none;
 }
 .shortcut-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--erp-radius);
-  background: var(--el-color-primary-light-9);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1), 0 0 0 1px rgb(23 37 64 / 6%);
   color: var(--el-color-primary);
 }
 .shortcut-icon .icon,
@@ -525,33 +540,54 @@ onScopeDispose(() => {
 }
 .todo-types {
   display: flex;
-  gap: 4px 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  padding: 0 14px 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--erp-divider);
 }
+/* 待办类型做成小标签，数量放在右侧的圆角计数里 */
 .todo-types button {
-  min-height: 32px;
-  padding: 4px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--erp-radius-sm);
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--erp-divider);
+  border-radius: var(--erp-radius);
+  background: var(--erp-surface);
   color: var(--erp-text-1);
   font: inherit;
+  font-size: 13px;
   cursor: pointer;
+  transition:
+    border-color var(--el-transition-duration-fast),
+    background-color var(--el-transition-duration-fast);
 }
 .todo-types button b {
-  margin-left: 2px;
+  min-width: 20px;
+  padding-inline: 5px;
+  border-radius: var(--erp-radius-sm);
+  background: var(--el-fill-color);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .todo-types button.is-empty {
   color: var(--erp-text-2);
 }
 .todo-types button:hover {
-  border-color: var(--el-border-color);
+  border-color: var(--erp-primary-3);
 }
 .todo-types button[aria-pressed='true'] {
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  border-color: var(--erp-primary-3);
+  background: var(--erp-primary-1);
+  color: var(--erp-primary-7);
+  font-weight: 500;
+}
+.todo-types button[aria-pressed='true'] b {
+  background: var(--el-color-primary);
+  color: #fff;
 }
 .todo-footer {
   padding: 10px 14px;

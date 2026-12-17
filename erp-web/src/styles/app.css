@@ -32,9 +32,11 @@ summary:focus-visible {
 }
 h1 {
   margin: 0 0 20px;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 p {
   color: var(--el-text-color-secondary);
@@ -96,7 +98,8 @@ p {
   font-variant-numeric: tabular-nums;
 }
 .content {
-  padding: 24px;
+  width: 100%;
+  padding: 12px 24px 40px;
   max-width: 1800px;
   margin: 0 auto;
 }
@@ -104,6 +107,8 @@ p {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
   margin-bottom: 20px;
 }
 .page-heading h1 {
@@ -168,6 +173,7 @@ p {
 .record-link {
   font-weight: 500;
 }
+/* 空状态：浅蓝圆角方块里放一个收纳盒图标，比单独一行灰字更像“这里本该有内容” */
 .empty-state {
   padding: 44px 12px;
   display: grid;
@@ -175,6 +181,31 @@ p {
   gap: 4px;
   line-height: 22px;
   color: var(--erp-text-3);
+}
+.el-table__empty-text {
+  display: inline-grid;
+  justify-items: center;
+  padding-block: 28px 20px;
+  line-height: 22px;
+  color: var(--erp-text-3);
+}
+.empty-state::before,
+.el-table__empty-text::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--erp-primary-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a5bd7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13.5 5.6 6.2A2 2 0 0 1 7.5 5h9a2 2 0 0 1 1.9 1.2L21 13.5'/%3E%3Cpath d='M3 13.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4.5h-5.2a1 1 0 0 0-.9.6l-.6 1.3a1 1 0 0 1-.9.6h-2.8a1 1 0 0 1-.9-.6l-.6-1.3a1 1 0 0 0-.9-.6z'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
+  box-shadow: inset 0 0 0 1px var(--erp-primary-2);
+}
+/* 自带图标的空状态、以及表格里已经放了自定义空状态的，都不再叠加默认图标 */
+.empty-state:has(.empty-icon)::before,
+.el-table__empty-text:has(.empty-state)::before {
+  content: none;
+}
+.el-table__empty-text:has(.empty-state) {
+  padding-block: 0;
 }
 .empty-state strong {
   color: var(--el-text-color-secondary);
@@ -353,10 +384,11 @@ p {
   padding: 10px 8px;
   font-weight: 500;
 }
+/* 数字列给到能放下 10 位金额即可，1440 宽屏下明细表不再横向滚动 */
 .sales-input-table td {
   padding: 10px 6px;
   border-bottom: 1px solid var(--erp-divider);
-  min-width: 90px;
+  min-width: 72px;
 }
 .sales-input-table td:first-child {
   min-width: 190px;
@@ -459,15 +491,16 @@ p {
   font-size: 13px;
 }
 .panel-heading {
-  padding: 16px 24px;
+  padding: 14px 20px;
   display: flex;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--erp-border-1);
+  border-bottom: 1px solid var(--erp-divider);
 }
 .panel-heading h2 {
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   margin: 0;
 }
 .muted {
