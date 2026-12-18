@@ -29,22 +29,28 @@ function direction(previous?: string): 'up' | 'down' | 'flat' {
 }
 const gradientId = `metric-area-${Math.random().toString(36).slice(2, 9)}`
 const area = computed(() => (points.value ? `0,36 ${points.value} 120,36` : ''))
-const points = computed(() => {
-  if (props.trend.length < 2) return ''
+const coordinates = computed(() => {
+  if (props.trend.length < 2) return []
   const minimum = Math.min(...props.trend)
   const range = Math.max(...props.trend) - minimum
-  return props.trend
-    .map((value, index) => {
-      const x = (index * 120) / (props.trend.length - 1)
-      const y = range ? 31 - ((value - minimum) * 26) / range : 18
-      return `${x},${y}`
-    })
-    .join(' ')
+  return props.trend.map((value, index) => {
+    const x = (index * 120) / (props.trend.length - 1)
+    const y = range ? 31 - ((value - minimum) * 26) / range : 18
+    return `${x},${y}`
+  })
 })
+const points = computed(() => coordinates.value.join(' '))
+// 最后一个点是还没过完的本月，实线画到上月，本月这一段用虚线，避免看成“下滑”
+const settledPoints = computed(() =>
+  coordinates.value.length > 2 ? coordinates.value.slice(0, -1).join(' ') : points.value,
+)
+const currentSegment = computed(() =>
+  coordinates.value.length > 2 ? coordinates.value.slice(-2).join(' ') : '',
+)
 </script>
 
 <template>
-  <section class="panel metric-card">
+  <section class="panel metric-card" :class="{ 'has-trend': points }">
     <header>
       <h2>{{ title }}</h2>
       <span>元</span>
@@ -73,10 +79,20 @@ const points = computed(() => {
       </defs>
       <polygon :points="area" :fill="`url(#${gradientId})`" />
       <polyline
-        :points="points"
+        :points="settledPoints"
         fill="none"
         stroke="currentColor"
         stroke-width="1.5"
+        vector-effect="non-scaling-stroke"
+      />
+      <polyline
+        v-if="currentSegment"
+        class="metric-current"
+        :points="currentSegment"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-dasharray="3 3"
         vector-effect="non-scaling-stroke"
       />
     </svg>
@@ -92,7 +108,10 @@ const points = computed(() => {
   overflow: hidden;
   isolation: isolate;
 }
-/* 右上角一团很淡的强调色，让四张卡片一眼能分开 */
+/* 右上角一团很淡的强调色，让四张卡片一眼能分开；没有走势线的卡片不加，免得像一块污渍 */
+.metric-card:not(.has-trend)::before {
+  display: none;
+}
 .metric-card::before {
   content: '';
   position: absolute;

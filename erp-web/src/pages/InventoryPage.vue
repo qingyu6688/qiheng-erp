@@ -194,7 +194,7 @@ function refresh(): void {
     </div>
     <div class="panel inventory-statistic">
       <span>待审需求超过可用</span
-      ><strong class="inventory-shortage"
+      ><strong :class="{ 'inventory-shortage': Number(snapshot.summary.shortageCount) > 0 }"
         >{{ snapshot.summary.shortageCount }} <small>个 SKU</small></strong
       >
     </div>
@@ -263,7 +263,7 @@ function refresh(): void {
           ><strong>{{ formatQuantity(row.availableQty) }}</strong></template
         ></el-table-column
       >
-      <el-table-column label="待审核需求" min-width="200" align="right"
+      <el-table-column label="待审核需求" min-width="120" align="right"
         ><template #default="{ row }"
           ><span
             :class="{

@@ -176,7 +176,12 @@ onMounted(async () => {
             :value="p.id"
             :label="String(p.name)" /></el-select></el-form-item
     ></el-form>
-    <div class="settlement-columns">
+    <p v-if="!partner" class="settlement-hint" role="note">
+      先选择{{ side === 'ar' ? '客户' : '供应商' }}，再从{{ debitTitle }}和{{
+        creditTitle
+      }}里各选一笔，填写本次核销金额。
+    </p>
+    <div v-else class="settlement-columns">
       <section>
         <h2>{{ debitTitle }}</h2>
         <el-radio-group v-model="debit" :disabled="busy || uncertain"
@@ -184,7 +189,7 @@ onMounted(async () => {
             selected(row)
           }}</el-radio></el-radio-group
         >
-        <p v-if="partner && !debits.length">
+        <p v-if="!debits.length" class="muted">
           {{ side === 'ar' ? '暂无待收应收' : '暂无可核销额度' }}
         </p>
       </section>
@@ -195,7 +200,7 @@ onMounted(async () => {
             selected(row)
           }}</el-radio></el-radio-group
         >
-        <p v-if="partner && !credits.length">
+        <p v-if="!credits.length" class="muted">
           {{ side === 'ar' ? '暂无可核销额度' : '暂无待付应付' }}
         </p>
       </section>
@@ -220,8 +225,11 @@ onMounted(async () => {
       :closable="false"
     />
   </section>
-  <section class="panel">
-    <el-table :data="allocations"
+  <section class="panel" aria-labelledby="settlement-history-title">
+    <h2 id="settlement-history-title" class="settlement-history-title">核销记录</h2>
+    <el-table
+      :data="allocations"
+      :empty-text="partner ? '该往来单位还没有核销记录' : '选择往来单位后显示核销记录'"
       ><el-table-column prop="id" label="核销编号" min-width="200" /><el-table-column
         label="金额"
         align="right"

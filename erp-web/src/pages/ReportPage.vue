@@ -6,6 +6,8 @@ import { allRecords } from '../api/admin'
 import { isCancelled, messageOf, newIdempotencyKey } from '../api/http'
 import {
   reportCell,
+  reportDisplayCell,
+  reportNumericField,
   reportLabels,
   reportPermission,
   reportSpecs,
@@ -121,10 +123,8 @@ const agingBounds = computed<number[]>(() => {
     : [30, 60, 90, 180]
 })
 // 数量、金额、成本、天数等数字列右对齐，便于上下比较位数
-const NUMERIC_FIELD = /(qty|amount|cost|price|margin|days|balance)$/i
-function numericField(field: string): boolean {
-  return NUMERIC_FIELD.test(field)
-}
+const numericField = reportNumericField
+const displayCell = reportDisplayCell
 function columnLabel(field: string): string {
   if (field.startsWith('aging') && /^aging[0-9]+$/.test(field)) {
     const index = Number(field.slice(5)),
@@ -652,7 +652,7 @@ watch(
             <dd>
               <FinancialAmount v-if="invoiceAmount(field)" :value="amountValue(value)" /><template
                 v-else
-                >{{ reportCell(field, value) }}</template
+                >{{ displayCell(field, value) }}</template
               >
             </dd>
           </div></template
@@ -678,7 +678,9 @@ watch(
             ? compactColumns
               ? 170
               : 230
-            : 140
+            : field === 'skuName'
+              ? 176
+              : 140
         "
         ><template #default="{ row }"
           ><button
@@ -725,7 +727,7 @@ watch(
             :label="reportCell(field, row[field])"
             :tone="
               row[field] === 'partial' ? 'info' : row[field] === 'invoiced' ? 'success' : 'neutral'
-            " /><span v-else>{{ reportCell(field, row[field]) }}</span
+            " /><span v-else>{{ displayCell(field, row[field]) }}</span
           ><SalesReturnSourceTag
             v-if="field === 'sourceNo'"
             :mode="row.returnMode"

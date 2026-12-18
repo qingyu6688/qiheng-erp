@@ -1,0 +1,488 @@
+/*
+ * 管理端外观 4.0：冰晶玻璃。
+ * 风景背景（ShellBackdrop）之上叠三层磨砂玻璃：外层工作区 → 侧栏与顶栏 → 信息卡；
+ * 表格是“玻璃壳 + 雾白内板”两层，文字和数字都落在不透明度 ≥ 56% 的面板上。
+ * 这里只覆盖外观，不改结构；去掉 main.ts 里的这一行 import 就回到 3.1 的冷灰工作纸。
+ * 图标和图标按钮不做玻璃底，玻璃只用于面板和卡片。
+ */
+:root {
+  --glass-1: rgb(255 255 255 / 24%);
+  --glass-2: rgb(255 255 255 / 34%);
+  --glass-3: rgb(255 255 255 / 56%);
+  /* 侧栏比顶栏更不透明：它下半部分压在远山和湖面上，背景偏深，小字需要更亮的底 */
+  --glass-sidebar: rgb(255 255 255 / 46%);
+  --glass-fog: rgb(250 252 255 / 90%);
+  --glass-blur-1: blur(32px) saturate(150%);
+  --glass-blur-2: blur(24px) saturate(140%);
+  --glass-edge: rgb(255 255 255 / 62%);
+  --glass-edge-strong: rgb(255 255 255 / 85%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 80%);
+  --glass-shadow-1: 0 40px 90px -40px rgb(46 76 134 / 50%);
+  --glass-shadow-2: 0 12px 30px -20px rgb(46 76 134 / 40%);
+  --glass-shadow-3: 0 16px 36px -24px rgb(46 76 134 / 45%);
+  --glass-current: rgb(255 255 255 / 86%);
+  --glass-current-shadow: inset 0 1px 0 #fff, 0 8px 18px -10px rgb(54 86 160 / 55%);
+  --glass-hover: rgb(255 255 255 / 60%);
+  --glass-text-2: #33405a;
+  /* 11px 小字放在侧栏玻璃上，背景随山和湖变深；按侧栏最深处实测，#3e4960 约 5.3:1，留出余量 */
+  --glass-caption: #3e4960;
+}
+
+/* 用户在系统里开了“减少透明度”，或浏览器不支持背景模糊：换成接近不透明的面板，不模糊 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-1: rgb(240 244 250 / 96%);
+    --glass-2: rgb(246 248 251 / 97%);
+    --glass-3: rgb(255 255 255 / 98%);
+    --glass-sidebar: rgb(246 248 251 / 97%);
+    --glass-fog: #fff;
+    --glass-blur-1: none;
+    --glass-blur-2: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-1: rgb(240 244 250 / 96%);
+    --glass-2: rgb(246 248 251 / 97%);
+    --glass-3: rgb(255 255 255 / 98%);
+    --glass-sidebar: rgb(246 248 251 / 97%);
+    --glass-fog: #fff;
+  }
+}
+
+/* ---------- 外壳 ---------- */
+.shell {
+  /* 侧栏保持 232px：1440 宽时单据列表第一行筛选（单号、往来单位、日期、按钮）要放得下 */
+  --sidebar-width: 232px;
+  --sheet-gap: 12px;
+  --workspace-border: rgb(110 132 176 / 16%);
+  --workspace-hover: var(--glass-hover);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+.sidebar {
+  top: var(--sheet-gap);
+  height: calc(100dvh - var(--sheet-gap) * 2);
+  margin: var(--sheet-gap) 0 var(--sheet-gap) var(--sheet-gap);
+  border: 1px solid var(--glass-edge);
+  border-radius: 28px;
+  background: var(--glass-sidebar);
+  -webkit-backdrop-filter: var(--glass-blur-2);
+  backdrop-filter: var(--glass-blur-2);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-2);
+}
+.sidebar-head {
+  min-height: 0;
+  padding: 16px 16px 10px;
+}
+.sidebar-brand-name {
+  font-size: 17px;
+}
+.sidebar.is-collapsed .sidebar-head {
+  padding: 16px 8px 10px;
+}
+
+/* 当前公司卡片：侧栏展开时放在品牌下方 */
+.sidebar-company {
+  display: grid;
+  gap: 2px;
+  margin: 0 12px 6px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--glass-edge-strong);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 58%);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.sidebar-company > label {
+  padding-left: 2px;
+  color: var(--glass-caption);
+  font-size: 11px;
+}
+.sidebar-company .company-select {
+  width: 100%;
+}
+.sidebar-company .el-select__wrapper {
+  min-height: 30px;
+  padding-inline: 2px;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+.sidebar-company .el-select__wrapper.is-focused {
+  box-shadow: var(--erp-ring);
+}
+
+.nav-tree {
+  padding: 4px 12px 16px;
+}
+.nav-group-caption {
+  margin: 12px 10px 4px;
+  color: var(--glass-caption);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+}
+.nav-home,
+.module-link {
+  position: relative;
+  min-height: 40px;
+  border-radius: 13px;
+  color: var(--glass-text-2);
+}
+.nav-home .icon,
+.module-link .icon {
+  color: #5a6680;
+}
+.nav-home:hover,
+.nav-link:hover,
+.module-link:hover {
+  background: var(--glass-hover);
+}
+.nav-module.is-active > .module-link {
+  color: #1f2b44;
+  font-weight: 600;
+}
+.nav-module.is-active > .module-link .icon,
+.nav-home.is-current .icon {
+  color: var(--el-color-primary);
+}
+.nav-home.is-current,
+.nav-link.is-current {
+  background: var(--glass-current);
+  box-shadow: var(--glass-current-shadow);
+  color: var(--erp-primary-7);
+}
+/* 工作台是当前页时，左边缘一段发光短条 */
+.nav-home.is-current::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 10px;
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #7aa0f2, #2a5bd7);
+  box-shadow: 0 0 10px rgb(42 91 215 / 60%);
+}
+.module-items {
+  margin-left: 22px;
+  padding-left: 12px;
+  border-left-color: var(--glass-edge-strong);
+}
+.module-items .nav-link.is-current::before {
+  left: -13px;
+}
+.nav-caption {
+  color: var(--glass-caption);
+}
+.nav-count {
+  color: var(--erp-primary-7);
+  background: rgb(42 91 215 / 14%);
+}
+.nav-link.is-current .nav-count {
+  color: #fff;
+  background: var(--el-color-primary);
+}
+.module-count {
+  margin-left: auto;
+}
+.module-count + .module-chevron {
+  margin-left: 6px;
+}
+.sidebar.is-collapsed .nav-tree {
+  padding-inline: 6px;
+}
+.sidebar.is-collapsed :is(.nav-home, .module-link) {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.sidebar.is-collapsed .module-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  padding: 0 4px;
+  color: #fff;
+  background: var(--el-color-primary);
+  font-size: 10px;
+  line-height: 16px;
+}
+.sidebar.is-collapsed .module-link.is-current,
+.sidebar.is-collapsed .nav-home.is-current {
+  background: var(--glass-current);
+  box-shadow: var(--glass-current-shadow);
+}
+.module-flyout {
+  inset: 0 auto auto calc(var(--rail-width) + 8px);
+  max-height: calc(100dvh - var(--sheet-gap) * 4);
+  border: 1px solid var(--glass-edge-strong);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 84%);
+  -webkit-backdrop-filter: var(--glass-blur-2);
+  backdrop-filter: var(--glass-blur-2);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-3);
+}
+.module-flyout .nav-link.is-current {
+  background: rgb(42 91 215 / 10%);
+}
+.sidebar-foot {
+  margin: 0 16px 16px;
+  border-top-color: var(--glass-edge);
+}
+
+/* ---------- 外层工作区（最大的一块玻璃） ---------- */
+/*
+ * 模糊放在伪元素上：元素自身带 backdrop-filter 会成为 position: fixed 子元素的定位容器，
+ * 页面里没挂到 body 的弹窗、编辑页底部固定操作栏就会跟着工作区跑。isolation 只建层叠上下文，不影响 fixed。
+ */
+.workspace {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  margin: var(--sheet-gap);
+  min-height: calc(100dvh - var(--sheet-gap) * 2);
+  border: 1px solid var(--glass-edge);
+  border-radius: 32px;
+  background: var(--glass-1);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-1);
+}
+.workspace::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--glass-blur-1);
+  backdrop-filter: var(--glass-blur-1);
+  pointer-events: none;
+}
+.shell-with-sidebar .workspace {
+  margin-left: var(--sheet-gap);
+}
+
+/* 顶栏：搜索、页签、通知和账户合成一条玻璃带 */
+.topbar {
+  top: var(--sheet-gap);
+  flex-wrap: wrap;
+  margin: var(--sheet-gap) var(--sheet-gap) 0;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--glass-blur-2);
+  backdrop-filter: var(--glass-blur-2);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-2);
+}
+.shell-search {
+  border-color: rgb(255 255 255 / 90%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 70%);
+  box-shadow: none;
+}
+.shell-search kbd {
+  background: rgb(42 91 215 / 8%);
+  color: var(--el-color-primary);
+}
+.work-tabs {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
+/* 桌面上顶栏只占一行：搜索框收窄，页签区域吃掉剩余宽度并横向滚动 */
+@media (min-width: 768px) {
+  .topbar {
+    flex-wrap: nowrap;
+  }
+  .shell-search {
+    width: min(360px, 28vw);
+  }
+}
+/* 1280 以下给页签让位：账户只留头像，公司下拉收窄，搜索框只留图标和快捷键 */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .topbar .account-label {
+    display: none;
+  }
+  .topbar .company-select {
+    width: 150px;
+  }
+  .shell-search {
+    width: auto;
+  }
+  .shell-search > span {
+    display: none;
+  }
+}
+/* 手机上不显示页签，顶栏留给搜索、公司和账户 */
+@media (max-width: 767px) {
+  .topbar .work-tabs {
+    display: none;
+  }
+}
+.work-tab,
+.work-tab-home {
+  border: 0;
+  border-radius: 999px;
+  color: var(--glass-text-2);
+}
+.work-tab:hover,
+.work-tab-home:hover {
+  background: var(--glass-hover);
+}
+.work-tab.is-current,
+.work-tab-home.is-current {
+  background: #fff;
+  box-shadow: 0 4px 12px -6px rgb(54 86 160 / 50%);
+  color: var(--erp-primary-7);
+  font-weight: 600;
+}
+.work-tab > button:hover,
+.tab-menu-button:hover {
+  background: rgb(42 91 215 / 8%);
+}
+.topbar .company-select .el-select__wrapper,
+.account-menu > summary {
+  border-radius: 12px;
+  background: rgb(255 255 255 / 60%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 90%);
+}
+/* 图标按钮不做玻璃底：平时透明，悬停只出一层很淡的白 */
+.shell-button:hover {
+  background: var(--glass-hover);
+  box-shadow: none;
+}
+
+.content {
+  padding: 16px 16px 32px;
+}
+
+/* ---------- 信息卡 ----------
+ * 卡片放在已经模糊过的工作区玻璃上，只用半透明白，不再叠 backdrop-filter（理由同工作区）。 */
+.content .panel {
+  border-color: rgb(255 255 255 / 72%);
+  border-radius: 22px;
+  background: var(--glass-3);
+  box-shadow: inset 0 1px 0 #fff, var(--glass-shadow-3);
+}
+
+/* ---------- 表格：外层玻璃壳 + 内层雾白面板 ---------- */
+.content .table-panel {
+  padding: 6px;
+  border-color: var(--glass-edge);
+  border-radius: 26px;
+  background: var(--glass-2);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-2);
+}
+.content .table-panel .el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgb(241 245 251 / 92%);
+  --el-table-row-hover-bg-color: rgb(42 91 215 / 6%);
+  --el-table-border-color: rgb(110 132 176 / 14%);
+  border: 1px solid #fff;
+  border-radius: 20px;
+  background: var(--glass-fog);
+  box-shadow: inset 0 1px 2px rgb(46 76 134 / 6%);
+}
+.content .table-panel .el-table__inner-wrapper::before {
+  display: none;
+}
+/* 固定列下面会有横向滚过去的内容，必须是实底，不能透明 */
+.content .table-panel .el-table :is(td, th).el-table-fixed-column--left,
+.content .table-panel .el-table :is(td, th).el-table-fixed-column--right {
+  background: #f8fafd;
+}
+.content .table-panel .el-table tr:hover > :is(td).el-table-fixed-column--left,
+.content .table-panel .el-table tr:hover > :is(td).el-table-fixed-column--right {
+  background: #eef2fb;
+}
+.content .table-panel :is(.document-list-head, .table-footer, .pagination) {
+  border-color: transparent;
+}
+.content .table-panel .document-list-head {
+  padding: 4px 8px 8px;
+}
+.content .document-browser > .document-query {
+  margin: 0 0 6px;
+  padding-inline: 14px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 42%);
+}
+
+/* 状态视图页签改成玻璃胶囊：当前项白底浮起，计数跟在后面 */
+.document-status-tabs {
+  align-items: center;
+  gap: 4px;
+  padding-block: 6px;
+}
+.document-status-tabs button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--glass-text-2);
+}
+.document-status-tabs button::after {
+  display: none;
+}
+.document-status-tabs button:hover {
+  background: var(--glass-hover);
+}
+.document-status-tabs button[aria-selected='true'] {
+  background: #fff;
+  box-shadow: 0 4px 12px -6px rgb(54 86 160 / 50%);
+  color: var(--erp-primary-7);
+  font-weight: 600;
+}
+
+/* ---------- 401 / 403 等状态页：同一张风景背景上的玻璃卡片 ---------- */
+.auth-page {
+  position: relative;
+  isolation: isolate;
+}
+.auth-page .login-panel {
+  position: relative;
+  z-index: 1;
+  border-color: rgb(255 255 255 / 90%);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 82%);
+  -webkit-backdrop-filter: var(--glass-blur-2);
+  backdrop-filter: var(--glass-blur-2);
+  box-shadow: inset 0 1px 0 #fff, var(--glass-shadow-1);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 767px) {
+  .shell {
+    --sheet-gap: 0px;
+  }
+  /* 手机上侧栏是盖在内容上的抽屉，玻璃要接近不透明，否则下面的内容会透出来干扰阅读 */
+  .sidebar {
+    margin: 0;
+    height: 100dvh;
+    border-radius: 0 24px 24px 0;
+    background: rgb(244 247 252 / 96%);
+  }
+  .workspace {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .topbar {
+    top: 0;
+    margin: 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  /* 手机上屏幕只有 375 宽，双层玻璃的内边距会把第一列可滚动内容压到固定的操作列下面：表格直接贴着面板 */
+  .content .table-panel {
+    padding: 0;
+    border-radius: 20px;
+  }
+  .content .table-panel .el-table {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

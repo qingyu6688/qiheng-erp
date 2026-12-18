@@ -3,6 +3,7 @@ import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Box, House, ShoppingCart, Tickets, DataAnalysis, Menu, User, Tools, Wallet, Fold, Expand, ArrowDown, ChatDotRound } from '@element-plus/icons-vue'
 import BrandMark from '../components/BrandMark.vue'
+import ShellBackdrop from '../components/ShellBackdrop.vue'
 import DisplayDensitySelect from '../components/DisplayDensitySelect.vue'
 import DemoDocumentDrawer from './DemoDocumentDrawer.vue'
 import { demoReports, demoSalesKinds, demoPurchaseKinds, demoCrmPages, demoManufacturingPages, demoFinancePages, demoAiPages, demoSalesExtraPages, demoPurchaseExtraPages } from './scope'
@@ -39,6 +40,7 @@ const groups = [
 
 <template>
   <div class="demo-layout" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
+    <ShellBackdrop />
     <a class="demo-skip" href="#demo-content" @click.prevent="focusContent">跳到主要内容</a>
     <aside class="demo-sidebar" :class="{ open: menuOpen }" @keydown.esc="menuOpen = false">
       <router-link to="/" class="demo-brand" @click="menuOpen = false"><BrandMark compact /><strong>柒衡 ERP <small>只读演示</small></strong></router-link>
@@ -118,4 +120,37 @@ nav .demo-home { min-height: 42px; padding-left: 12px; font-size: 14px; }
 }
 @media (max-width: 900px) { .demo-content { padding: 18px; } .demo-topbar { padding-left: 18px; padding-right: 18px; } .demo-notice { margin-inline: 18px; } .demo-topbar-right > span:not(.demo-avatar) { display: none; } }
 @media (max-width: 640px) { .demo-sidebar { display: none; top: 60px; width: 224px; background: var(--erp-canvas); box-shadow: var(--erp-shadow-3); } .demo-sidebar.open { display: flex; } .demo-body { width: 100%; margin: 0; border-radius: 0; box-shadow: none; min-height: 100vh; } .demo-menu { display: grid; } .demo-collapse { display: none; } .demo-content { padding: 16px 10px; } .demo-notice { gap: 4px 10px; margin-inline: 10px; } .demo-notice a { margin-left: 0; } .demo-topbar-right { gap: 10px; } }
+
+/*
+ * 外观 4.0 冰晶玻璃，和管理端同一套变量（styles/glass.css）。
+ * 侧栏和工作区的模糊都放在 ::before 上：收起时的浮出菜单、单据抽屉是 position: fixed，
+ * 容器自身带 backdrop-filter 会把它们困在容器里。
+ */
+.demo-layout { position: relative; isolation: isolate; background: transparent; }
+.demo-sidebar { inset: 12px auto 12px 12px; width: calc(var(--demo-sidebar-width) - 12px); isolation: isolate; border: 1px solid var(--glass-edge); border-radius: 28px; background: var(--glass-sidebar); box-shadow: var(--glass-highlight), var(--glass-shadow-2); }
+.demo-sidebar::before, .demo-body::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; }
+.demo-sidebar::before { -webkit-backdrop-filter: var(--glass-blur-2); backdrop-filter: var(--glass-blur-2); }
+.demo-brand { min-height: 0; padding: 16px 16px 10px; }
+nav a:hover, nav summary:hover { background: var(--glass-hover); }
+nav a.active { background: var(--glass-current); box-shadow: var(--glass-current-shadow); }
+nav .is-active > summary { color: #1f2b44; font-weight: 600; }
+nav .is-active > summary svg:first-child { color: var(--el-color-primary); }
+.demo-module-items { margin-left: 22px; padding: 2px 0 8px 12px; border-left: 1px solid var(--glass-edge-strong); }
+.demo-back { margin: 0 16px 16px; border-top-color: var(--glass-edge); }
+.demo-body { position: relative; z-index: 1; isolation: isolate; margin: 12px 12px 12px calc(var(--demo-sidebar-width) + 12px); width: calc(100% - var(--demo-sidebar-width) - 24px); min-height: calc(100vh - 24px); border: 1px solid var(--glass-edge); border-radius: 32px; background: var(--glass-1); box-shadow: var(--glass-highlight), var(--glass-shadow-1); }
+.demo-body::before { -webkit-backdrop-filter: var(--glass-blur-1); backdrop-filter: var(--glass-blur-1); }
+.demo-topbar { min-height: 56px; margin: 12px 12px 0; padding: 0 12px; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass-2); -webkit-backdrop-filter: var(--glass-blur-2); backdrop-filter: var(--glass-blur-2); box-shadow: var(--glass-highlight), var(--glass-shadow-2); }
+.demo-notice { margin: 12px 16px 0; background: rgb(42 91 215 / 10%); box-shadow: inset 0 0 0 1px rgb(42 91 215 / 18%); color: var(--glass-text-2); }
+.demo-content { padding: 16px 16px 24px; }
+.demo-footer { color: var(--glass-text-2); }
+.demo-collapse:hover { background: var(--glass-hover); }
+@media (min-width: 641px) {
+  .sidebar-collapsed .demo-module-items { margin-left: 0; border: 1px solid var(--glass-edge-strong); border-radius: 20px; background: rgb(255 255 255 / 84%); -webkit-backdrop-filter: var(--glass-blur-2); backdrop-filter: var(--glass-blur-2); box-shadow: var(--glass-highlight), var(--glass-shadow-3); }
+}
+@media (max-width: 900px) { .demo-notice { margin-inline: 12px; } }
+@media (max-width: 640px) {
+  .demo-sidebar { inset: 60px auto 0 0; width: 224px; border-radius: 0 24px 24px 0; background: rgb(244 247 252 / 96%); }
+  .demo-body { margin: 0; width: 100%; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
+  .demo-topbar { margin: 0; border-width: 0 0 1px; border-radius: 0; }
+}
 </style>

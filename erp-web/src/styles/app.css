@@ -161,10 +161,18 @@ p {
   padding: 2px 0;
   color: var(--el-color-primary);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 .text-link:hover {
   color: var(--erp-primary-7);
+}
+/*
+ * 规范 U-10：链接只用主色，悬停加深，不加下划线。
+ * 用 :where 把优先级压到最低，AI 回答里的正文链接等需要下划线的地方仍可自行覆盖。
+ */
+.content :where(a) {
+  text-decoration: none;
 }
 .text-link:disabled {
   color: var(--erp-text-3);
@@ -448,6 +456,20 @@ p {
 .sales-detail-header h2,
 .settlement-columns h2 {
   font-size: 15px;
+}
+/* 没选往来单位时只给一句引导，不显示两个空标题 */
+.settlement-hint {
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--erp-radius);
+  background: var(--erp-primary-1);
+  color: var(--erp-text-2);
+}
+/* 核销记录面板本身没有内边距（表格贴边），标题自己留白 */
+.settlement-history-title {
+  margin: 0;
+  padding: 16px 20px 12px;
+  font-size: 16px;
 }
 .sales-progress {
   display: flex;

@@ -143,22 +143,23 @@ interface DocumentBrowserColumn extends DocumentListColumnPreference {
 }
 const availableColumns = computed((): DocumentBrowserColumn[] => {
   const columns: DocumentBrowserColumn[] = [
-    { key: 'documentNo', label: '单号', minWidth: 240, required: true, fixed: 'left' },
-    { key: 'party', label: partyHeading.value, minWidth: 180 },
-    { key: 'date', label: '业务日期', minWidth: 120 },
-    { key: 'status', label: '状态', minWidth: 135 },
+    // 最小宽度按内容估算：1100 宽窄屏收起侧栏、1280 宽展开侧栏时，金额列不被挤到滚动区外
+    { key: 'documentNo', label: '单号', minWidth: 184, required: true, fixed: 'left' },
+    { key: 'party', label: partyHeading.value, minWidth: 156 },
+    { key: 'date', label: '业务日期', minWidth: 112 },
+    { key: 'status', label: '状态', minWidth: 112 },
   ]
-  if (order.value) columns.push({ key: 'progress', label: '履约 / 结算', minWidth: 160 })
+  if (order.value) columns.push({ key: 'progress', label: '履约 / 结算', minWidth: 150 })
   if (props.kind === 'shipments')
     columns.push({ key: 'signature', label: '签收日期', minWidth: 120 })
   if (props.kind === 'stock-counts')
     columns.push({ key: 'snapshot', label: '盘点快照', minWidth: 155 })
-  if (showAmount.value) columns.push({ key: 'amount', label: '金额（元）', minWidth: 140 })
+  if (showAmount.value) columns.push({ key: 'amount', label: '金额（元）', minWidth: 124 })
   for (const field of fieldColumns.value) {
     if (field.listVisible)
       columns.push({ key: 'field:' + field.fieldKey, label: field.label, minWidth: 140, field })
   }
-  columns.push({ key: 'actions', label: '操作', minWidth: 90, required: true, fixed: 'right' })
+  columns.push({ key: 'actions', label: '操作', minWidth: 76, required: true, fixed: 'right' })
   return columns
 })
 const arrangedColumns = computed(() =>
@@ -177,6 +178,8 @@ const visibleColumns = computed(() => {
   if (!compactColumns.value) return columns
   // 手机上仅固定勾选、单号和操作，为横向浏览其他列留出空间。
   return columns.map((column) => {
+    // 手机上单号列保持 112px：再宽就会把第一列可滚动内容（客户）压到右侧固定的操作列下面。
+    // 单号在这里改用 12px，最多折成“XS-20261118-”和“004”两行
     if (column.key === 'documentNo') return { ...column, minWidth: 112 }
     if (column.key === 'actions') return { ...column, minWidth: 60 }
     return { ...column, fixed: undefined }
@@ -205,6 +208,10 @@ let revision = 0,
   controller = new AbortController()
 const totalCount = computed(() =>
   Object.values(counts.value).reduce((sum, value) => sum + value, 0),
+)
+// 当前状态页签为空、其他状态有数据时（如收款默认停在“待确认”），空状态直接引导到“全部”
+const emptyInView = computed(
+  () => !loading.value && !error.value && Boolean(filter.status) && totalCount.value > 0,
 )
 const fulfillment = { none: '未履约', partial: '部分履约', full: '全部履约' }
 const settlements = { none: '未结算', partial: '部分结算', full: '已结算' }
@@ -510,13 +517,16 @@ defineExpose({ refresh: load })
           />
         </el-select>
       </div>
+      <!-- 两个日期框共用一个可见标签“业务日期”，各自的“开始日期”“结束日期”只给读屏，省出一行的宽度 -->
       <div class="document-date-range" role="group" aria-label="业务日期范围">
+        <span class="document-date-caption" aria-hidden="true">业务日期</span>
         <div class="filter-field small">
-          <label :for="kind + '-from'">开始日期</label>
+          <label class="sr-only" :for="kind + '-from'">开始日期</label>
           <input :id="kind + '-from'" v-model="filter.dateFrom" type="date" />
         </div>
+        <span class="document-date-dash" aria-hidden="true">—</span>
         <div class="filter-field small">
-          <label :for="kind + '-to'">结束日期</label>
+          <label class="sr-only" :for="kind + '-to'">结束日期</label>
           <input :id="kind + '-to'" v-model="filter.dateTo" type="date" />
         </div>
         <div class="filter-field small document-date-shortcuts">
@@ -722,7 +732,12 @@ defineExpose({ refresh: load })
         </template>
       </el-table-column>
       <template #empty
-        ><div class="empty-state">
+        ><div v-if="emptyInView" class="empty-state">
+          <strong>“{{ documentStateLabel(kind, filter.status) }}”下没有单据</strong
+          ><span>其他状态共 {{ totalCount }} 条。</span
+          ><el-button text @click="state('')">查看全部</el-button>
+        </div>
+        <div v-else class="empty-state">
           <strong>{{
             loading ? '正在加载…' : error ? '加载失败' : '没有符合条件的单据'
           }}</strong><span v-if="!loading">{{

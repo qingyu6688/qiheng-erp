@@ -289,3 +289,9 @@
     transition-duration: 0s;
   }
 }
+
+// 勾选框只有 14px，套用 6px 的小圆角几乎成了圆形，容易和单选框混淆。
+// 组件库把这个变量声明在 .el-checkbox 上，必须在同一选择器上覆盖
+.el-checkbox {
+  --el-checkbox-border-radius: 3px;
+}

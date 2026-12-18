@@ -190,24 +190,40 @@
 }
 
 .document-query .filter-field.small {
-  width: min(100%, 180px);
+  width: min(100%, 196px);
+}
+/* 日期框只有一个可见标签，框本身固定 140px：为空时放得下 yyyy/mm/dd 占位和日历图标 */
+.document-date-range .filter-field.small {
+  grid-template-columns: minmax(0, 1fr);
+  width: 136px;
+}
+.document-date-caption {
+  color: var(--erp-text-3);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.document-date-dash {
+  color: var(--erp-text-3);
 }
 
 .document-query-main > .filter-field {
-  width: min(100%, 172px);
+  width: min(100%, 150px);
 }
 
 .document-query-main > .document-partner {
-  width: min(100%, 136px);
+  /* 标签“往来单位”占 4 个字，下拉框留出 6 个字左右的客户名；再宽 1440 屏的第一行筛选就放不下 */
+  width: min(100%, 196px);
 }
 
 .document-date-range {
-  width: min(100%, 488px);
+  width: auto;
+  max-width: 100%;
 }
 
 .document-query .filter-field.document-date-shortcuts {
   grid-template-columns: minmax(0, 1fr);
-  width: min(100%, 112px);
+  width: min(100%, 104px);
 }
 
 .document-date-range select,
@@ -382,14 +398,14 @@
 }
 
 .table-panel .el-table .text-link {
-  color: var(--erp-primary-7);
+  color: var(--erp-primary-6);
   font-weight: 500;
   text-decoration: none;
 }
 
+/* 和全局链接一致：悬停加深，不加下划线 */
 .table-panel .el-table .text-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--erp-primary-7);
 }
 
 /* 单号用等宽数字，金额加粗右对齐，扫读时列能对齐 */
@@ -398,6 +414,24 @@
   font-family: var(--erp-mono);
   font-size: 13px;
   letter-spacing: -0.01em;
+}
+/* 桌面上单号不折行；手机上单号列只有 112px，改用 12px，最多折成两行 */
+@media (min-width: 768px) {
+  .document-list-table .el-table__body td:first-child .text-link,
+  .document-list-table .document-selection-column + td .text-link {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .document-list-table .el-table__body td:first-child .text-link,
+  .document-list-table .document-selection-column + td .text-link {
+    font-size: 12px;
+  }
+  /* 12px 等宽的“XS-20261118-”约 86px，单元格默认左右各留 12px 只剩 88px，稍有误差就折成三行；这里左右各留 8px */
+  .document-list-table .el-table__body td:first-child:not(.document-selection-column) > .cell,
+  .document-list-table .document-selection-column + td > .cell {
+    padding-inline: 8px;
+  }
 }
 
 .document-list-table td.is-right .cell {

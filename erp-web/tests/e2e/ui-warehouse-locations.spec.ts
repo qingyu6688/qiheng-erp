@@ -154,9 +154,14 @@ test('库区库位按实际范围分栏，叠加筛选并保留生成和仓库�
 
   await page.setViewportSize({ width: 375, height: 812 })
   await expect(divider).toBeHidden()
-  const left = await zones.boundingBox(),
-    right = await slots.boundingBox()
-  expect(right!.y).toBeGreaterThanOrEqual(left!.y + left!.height)
+  // 外壳在手机断点会把公司切换从侧栏移回顶栏，顶栏高度要晚一帧才稳定，所以等布局稳定后再比较上下位置
+  await expect
+    .poll(async () => {
+      const left = await zones.boundingBox(),
+        right = await slots.boundingBox()
+      return right!.y - (left!.y + left!.height)
+    })
+    .toBeGreaterThanOrEqual(0)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.screenshot({
     path: testInfo.outputPath('warehouse-locations-375.png'),

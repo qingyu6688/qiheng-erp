@@ -7,6 +7,7 @@ import { availableLoginMethods, sendLoginCode, startWechatLogin } from '../api/a
 import { useSessionStore } from '../stores/session'
 import { ApiError, messageOf } from '../api/http'
 import BrandMark from '../components/BrandMark.vue'
+import ShellBackdrop from '../components/ShellBackdrop.vue'
 import MfaEnrollment from '../components/MfaEnrollment.vue'
 import {
   activateLoginMfa,
@@ -267,6 +268,7 @@ async function submit(): Promise<void> {
 </script>
 <template>
   <main class="login-page">
+    <ShellBackdrop />
     <aside class="login-identity" aria-label="柒衡 ERP">
       <header class="login-brand"><BrandMark /></header>
       <div class="login-introduction">
@@ -711,5 +713,71 @@ async function submit(): Promise<void> {
     margin-top: auto;
     padding-top: 32px;
   }
+}
+
+/*
+ * 外观 4.0 冰晶玻璃：登录页铺同一张风景背景，左侧品牌区是一块浅色磨砂玻璃（深色文字），
+ * 右侧表单卡是不透明度更高的玻璃。没有容器里的 fixed 元素，模糊可以直接放在面板上。
+ */
+.login-page {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+.login-identity,
+.login-form-wrap {
+  position: relative;
+  z-index: 1;
+}
+.login-identity {
+  margin: 12px 0 12px 12px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 32px;
+  color: var(--erp-text-1);
+  background: var(--glass-sidebar);
+  -webkit-backdrop-filter: var(--glass-blur-1);
+  backdrop-filter: var(--glass-blur-1);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-1);
+}
+.login-brand :deep(.brand) {
+  color: var(--erp-text-1);
+}
+.login-introduction h2 {
+  color: var(--erp-text-1);
+}
+.login-introduction p {
+  color: var(--glass-text-2);
+}
+.login-points {
+  border-top-color: var(--glass-edge-strong);
+  color: var(--glass-text-2);
+}
+.login-points li::before {
+  background: var(--el-color-primary);
+}
+.login-form-content {
+  border-color: rgb(255 255 255 / 90%);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 82%);
+  -webkit-backdrop-filter: var(--glass-blur-2);
+  backdrop-filter: var(--glass-blur-2);
+  box-shadow: inset 0 1px 0 #fff, var(--glass-shadow-1);
+}
+@media (max-width: 800px) {
+  .login-page {
+    background: transparent;
+  }
+  .login-identity {
+    margin: 12px 12px 0;
+    border-radius: 24px;
+  }
+  .login-form-content {
+    padding: 28px 24px 24px;
+    border: 1px solid rgb(255 255 255 / 90%);
+    box-shadow: inset 0 1px 0 #fff, var(--glass-shadow-2);
+  }
+}
+.login-version {
+  color: var(--glass-text-2);
 }
 </style>
