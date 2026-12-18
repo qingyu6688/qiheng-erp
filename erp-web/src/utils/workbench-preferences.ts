@@ -22,6 +22,11 @@ export interface RecentWorkPage {
 }
 export const recentWorkPages: InjectionKey<Readonly<Ref<RecentWorkPage[]>>> =
   Symbol('recentWorkPages')
+/**
+ * 详情页把单号报给外壳，当前页签显示单号而不是列表名，避免和列表页签重名。
+ * 只读演示等没有页签的外壳不提供，调用方注入不到时忽略即可。
+ */
+export const workTabTitle: InjectionKey<(title: string) => void> = Symbol('workTabTitle')
 
 export function workbenchScope(user?: string, company?: string | null): string | undefined {
   return user && company ? `erp.workbench.${user}.${company}` : undefined

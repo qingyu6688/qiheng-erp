@@ -166,6 +166,9 @@ async function main() {
   if (unknown.length) throw new Error(`没有这些截图：${unknown.join('、')}；可选 ${Object.keys(SHOTS).join('、')}`)
   const keys = wanted.length ? Object.keys(SHOTS).filter((key) => wanted.includes(key)) : Object.keys(SHOTS)
 
+  // Tailwind 的 content 路径按当前工作目录解析；不在 erp-web 里启动时一个工具类都不生成，
+  // sr-only 失效，“当前公司”“日期快捷项”这类只给读屏用的标签会直接露出来
+  process.chdir(ERP_WEB)
   const { createServer } = await load('vite')
   const { chromium } = await load('@playwright/test')
   const server = await createServer({

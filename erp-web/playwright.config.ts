@@ -13,7 +13,8 @@ export default defineConfig({
     ? storage.output('playwright/snapshots/{testFilePath}/{arg}{ext}', '')
     : undefined,
   workers: 1,
-  globalTimeout: 600_000,
+  // 共享运行器需容纳完整的单 worker 回归，避免已通过的用例耗尽整套预算。
+  globalTimeout: env.CI ? 900_000 : 600_000,
   use: {
     baseURL: 'http://127.0.0.1:15173',
     headless: true,

@@ -9,6 +9,8 @@ import '../styles/theme.scss'
 import '../styles/app.css'
 import '../styles/art-business.css'
 import '../styles/workspace.css'
+// 外观 4.0 冰晶玻璃，和管理端一致
+import '../styles/glass.css'
 
 installRequestAdapter(demoAdapter)
 createApp(App).provide('erp.readOnlyPreview', true)

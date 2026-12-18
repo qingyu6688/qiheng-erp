@@ -8,6 +8,7 @@ import { ApiError } from '../src/api/http'
 import {
   documentLink,
   reportCell,
+  reportDisplayCell,
   reportPermission,
   reportSpecs,
   reportToday,
@@ -103,6 +104,13 @@ describe('报表类型与精度', () => {
     expect(reportCell('direction', 'D')).toBe('借方')
     expect(reportCell('postingAction', 'reverse')).toBe('冲销')
     expect(reportCell('invoicingStatus', 'partial')).toBe('部分到票')
+    // 页面显示加千分位、数量去多余的 0，原值和天数不变
+    expect(reportDisplayCell('amount', '11112.00')).toBe('11,112.00')
+    expect(reportDisplayCell('costAmount', '-240.5')).toBe('−240.50')
+    expect(reportDisplayCell('qty', '167.000')).toBe('167')
+    expect(reportDisplayCell('overdueDays', '1200')).toBe('1200')
+    expect(reportDisplayCell('skuName', 'A4 复印纸')).toBe('A4 复印纸')
+    expect(reportDisplayCell('amount', null)).toBe('—')
     expect(reportPermission('uninvoiced-receipts', 'export')).toBe('export:uninvoiced_receipts')
     expect(reportToday(new Date('2026-11-14T16:00:00Z'))).toBe('2026-11-15')
   })

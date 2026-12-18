@@ -1,13 +1,18 @@
+/*
+ * 外壳 3.0：冷灰画布上放侧栏，右侧是一张内嵌的圆角“工作纸”，顶栏、页签和内容都在纸上。
+ * 侧栏不再是白色面板，当前菜单是一块白色浮起的圆角，和纸上的卡片属于同一层。
+ */
 .shell {
-  --sidebar-width: var(--erp-menu, 224px);
-  --rail-width: var(--erp-rail, 72px);
-  --topbar-height: var(--erp-top, 56px);
+  --sidebar-width: var(--erp-menu, 232px);
+  --rail-width: var(--erp-rail, 76px);
+  --topbar-height: var(--erp-top, 60px);
+  --sheet-gap: 8px;
   --workspace-border: var(--erp-divider);
-  --workspace-hover: var(--el-fill-color-light);
+  --workspace-hover: rgb(255 255 255 / 60%);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
-  background: var(--erp-page);
+  background: var(--erp-canvas);
 }
 .shell-with-sidebar {
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
@@ -15,7 +20,6 @@
 .shell-with-menu {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
-/* 侧栏只有一列：展开时模块下直接列出菜单，收起时只留图标，悬停弹出该模块菜单 */
 .sidebar {
   position: sticky;
   z-index: 30;
@@ -23,18 +27,17 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--workspace-border);
-  background: var(--el-bg-color);
+  background: transparent;
 }
 /* 品牌区与只读演示一致：72px 高，名称下面一行显示当前公司 */
 .sidebar-head {
   flex: none;
-  min-height: 72px;
-  padding: 16px 20px;
+  min-height: calc(var(--topbar-height) + var(--sheet-gap));
+  padding: 14px 20px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  --brand-icon-size: 32px;
+  --brand-icon-size: 30px;
 }
 .sidebar-brand {
   display: flex;
@@ -65,8 +68,8 @@
   flex: none;
   margin: 0 20px 20px;
   padding-top: 15px;
-  border-top: 1px solid var(--workspace-border);
-  color: var(--erp-text-3);
+  border-top: 1px solid rgb(23 37 64 / 10%);
+  color: var(--erp-text-2);
   font-size: 12px;
 }
 .sidebar.is-collapsed .sidebar-head {
@@ -78,7 +81,8 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 4px 12px 20px;
+  scrollbar-width: thin;
+  padding: 6px 12px 24px;
   display: grid;
   align-content: start;
   gap: 2px;
@@ -89,8 +93,8 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 42px;
-  padding: 8px 12px;
+  min-height: 38px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--erp-radius);
   background: transparent;
@@ -100,6 +104,9 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast);
 }
 .nav-home .icon,
 .module-link .icon {
@@ -120,19 +127,28 @@
 }
 .nav-module.is-active > .module-link,
 .nav-module.is-active > .module-link .icon {
-  color: var(--el-color-primary);
+  color: var(--erp-primary-7);
 }
+/* 模块下的菜单挂在一条细竖线上，层级一眼能看出来 */
 .module-items {
-  padding: 2px 0 8px 28px;
+  margin: 2px 0 8px 18px;
+  padding-left: 10px;
+  border-left: 1px solid rgb(23 37 64 / 16%);
 }
 .nav-caption {
-  margin: 10px 12px 4px;
+  margin: 12px 10px 2px;
   color: var(--el-text-color-placeholder);
   font: inherit;
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+}
+.nav-group:first-child .nav-caption {
+  margin-top: 4px;
 }
 .nav-link {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 34px;
@@ -142,81 +158,159 @@
   color: var(--erp-text-2);
   font-size: 13px;
   text-decoration: none;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    color var(--el-transition-duration-fast);
 }
 .account-menu > summary::-webkit-details-marker {
   display: none;
 }
 .nav-home:hover,
 .nav-link:hover,
-.module-link:hover,
-.shell-button:hover,
-.account-menu > summary:hover {
+.module-link:hover {
   background: var(--workspace-hover);
+  color: var(--el-text-color-primary);
 }
 .nav-home.is-current,
 .nav-link.is-current {
-  background: var(--erp-primary-1);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1), 0 0 0 1px rgb(23 37 64 / 5%);
   color: var(--erp-primary-7);
   font-weight: 600;
+}
+/* 当前菜单左侧的小色条落在竖线上，和白色浮起块一起标出位置 */
+.module-items .nav-link.is-current::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: var(--erp-radius-pill);
+  background: var(--el-color-primary);
 }
 .nav-home.is-current .icon {
   color: inherit;
 }
 .sidebar.is-collapsed .nav-tree {
-  padding-inline: 8px;
+  padding-inline: 10px;
   gap: 4px;
 }
 .sidebar.is-collapsed :is(.nav-home, .module-link) {
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
-  min-height: 52px;
+  gap: 3px;
+  min-height: 54px;
   padding: 6px 0;
   font-size: 12px;
   font-weight: 400;
   text-align: center;
 }
 .sidebar.is-collapsed .module-link.is-current {
-  background: var(--workspace-hover);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1);
 }
 .module-flyout {
   position: absolute;
   z-index: 35;
-  inset: 8px auto 8px calc(var(--rail-width) + 4px);
+  inset: 12px auto 12px calc(var(--rail-width) + 2px);
   width: var(--sidebar-width);
   overflow: auto;
-  padding: 12px;
+  padding: 14px 12px;
   border: 1px solid var(--workspace-border);
-  border-radius: var(--erp-radius-card);
-  background: var(--el-bg-color);
+  border-radius: var(--erp-radius-lg);
+  background: var(--erp-surface);
   box-shadow: var(--erp-shadow-3);
 }
 .module-flyout-title {
   display: block;
-  padding: 2px 10px 6px;
+  padding: 2px 10px 8px;
   font-size: 15px;
+}
+.module-flyout .nav-link:hover {
+  background: var(--el-fill-color-light);
+}
+.module-flyout .nav-link.is-current {
+  background: var(--erp-primary-1);
+  box-shadow: none;
+}
+
+/* 工作纸 */
+.workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: var(--sheet-gap);
+  min-height: calc(100dvh - var(--sheet-gap) * 2);
+  border-radius: var(--erp-radius-lg);
+  background: var(--erp-sheet);
+  box-shadow:
+    0 0 0 1px rgb(23 37 64 / 7%),
+    0 2px 6px rgb(23 37 64 / 5%);
+}
+.shell-with-sidebar .workspace {
+  margin-left: 0;
+}
+/* 顶栏随滚动吸顶，半透明磨砂；上方的阴影用画布色把滚上去的内容盖住 */
+.topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  min-height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--workspace-border);
+  border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0;
+  background: rgb(246 248 250 / 86%);
+  backdrop-filter: saturate(1.4) blur(10px);
+  box-shadow: 0 calc(var(--sheet-gap) * -1) 0 var(--erp-canvas);
+}
+.topbar-start,
+.topbar-actions {
+  display: flex;
+  align-items: center;
+}
+.topbar-start {
+  min-width: 0;
+  gap: 12px;
+}
+.topbar-actions {
+  gap: 8px;
 }
 .shell-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(360px, 40vw);
-  min-height: 36px;
-  border: 1px solid transparent;
+  width: min(420px, 42vw);
+  min-height: 38px;
+  border: 1px solid var(--workspace-border);
   border-radius: var(--erp-radius);
-  padding: 0 8px;
+  padding: 0 8px 0 12px;
   cursor: pointer;
-  color: var(--el-text-color-regular);
-  background: var(--el-fill-color-light);
+  color: var(--el-text-color-placeholder);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1);
   white-space: nowrap;
+  transition:
+    border-color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast);
+}
+.shell-search:hover {
+  border-color: var(--erp-primary-3);
+  box-shadow: var(--erp-ring);
 }
 .shell-search kbd {
   margin-left: auto;
-  font-size: 11px;
+  padding: 1px 6px;
   border: 1px solid var(--workspace-border);
-  border-radius: 2px;
-  padding-inline: 3px;
-  background: var(--el-bg-color);
+  border-bottom-width: 2px;
+  border-radius: var(--erp-radius-sm);
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
+  font: 11px/16px var(--erp-mono);
 }
 .shell-search-results {
   list-style: none;
@@ -228,55 +322,28 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 36px;
-  padding-inline: 8px;
+  min-height: 38px;
+  padding-inline: 10px;
   border-radius: var(--erp-radius);
   color: var(--el-text-color-primary);
 }
 .shell-search-results a:hover {
-  background: var(--workspace-hover);
+  background: var(--el-fill-color-light);
 }
 .shell-search-results small {
   color: var(--el-text-color-secondary);
 }
 .nav-count {
-  min-width: 19px;
+  min-width: 20px;
   margin-left: auto;
-  padding: 0 5px;
-  border-radius: var(--erp-radius-card);
-  color: var(--el-color-warning);
-  background: var(--el-color-warning-light-9);
+  padding: 0 6px;
+  border-radius: var(--erp-radius-pill);
+  color: #8a3a00;
+  background: var(--erp-warning-bg);
   font-size: 11px;
-  line-height: 19px;
+  font-weight: 600;
+  line-height: 20px;
   text-align: center;
-}
-.workspace {
-  min-width: 0;
-}
-.topbar {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  min-height: var(--topbar-height);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 24px;
-  border-bottom: 1px solid var(--workspace-border);
-  background: var(--el-bg-color);
-}
-.topbar-start,
-.topbar-actions {
-  display: flex;
-  align-items: center;
-}
-.topbar-start {
-  min-width: 0;
-  gap: 16px;
-}
-.topbar-actions {
-  gap: 10px;
 }
 .account-arrow {
   width: 12px;
@@ -288,14 +355,23 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: 0;
   border-radius: var(--erp-radius);
   padding: 0;
   background: transparent;
-  color: var(--el-text-color-regular);
+  color: var(--el-text-color-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast),
+    color var(--el-transition-duration-fast);
+}
+.shell-button:hover {
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1);
+  color: var(--el-text-color-primary);
 }
 .shell-button:disabled {
   opacity: 0.55;
@@ -303,15 +379,18 @@
 }
 .workbench-bell .nav-count {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 2px;
+  right: 2px;
 }
 .company-select {
-  width: 172px;
+  width: 180px;
 }
 .company-select .el-select__wrapper {
-  min-height: 36px;
-  background: var(--workspace-hover);
+  min-height: 38px;
+  background: var(--erp-surface);
+  box-shadow:
+    0 0 0 1px var(--workspace-border) inset,
+    var(--erp-shadow-1);
 }
 .company-select .company-icon {
   width: 15px;
@@ -323,21 +402,31 @@
 .account-menu > summary {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 6px;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
   border-radius: var(--erp-radius);
   list-style: none;
   cursor: pointer;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast);
 }
+.account-menu > summary:hover,
+.account-menu[open] > summary {
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1);
+}
+/* 头像用圆角方块，和整套圆角矩形一致 */
 .account-avatar {
   flex: none;
   width: 30px;
   height: 30px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  border-radius: 9px;
+  background: linear-gradient(160deg, var(--erp-primary-5), var(--erp-primary-7));
+  color: #fff;
+  font-size: 13px;
   font-weight: 650;
 }
 .account-label {
@@ -345,6 +434,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 500;
 }
 .account-menu-name {
   position: absolute;
@@ -357,41 +447,41 @@
 .account-options {
   position: absolute;
   z-index: 30;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
-  width: 164px;
-  padding: 5px;
+  width: 180px;
+  padding: 6px;
   border: 1px solid var(--workspace-border);
   border-radius: var(--erp-radius-card);
-  background: var(--el-bg-color);
-  box-shadow: var(--el-box-shadow-light);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-3);
 }
 .account-options a {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 8px 10px;
   border-radius: var(--erp-radius);
   color: var(--el-text-color-primary);
   text-decoration: none;
 }
 .account-options a:hover {
-  background: var(--workspace-hover);
+  background: var(--el-fill-color-light);
 }
 .account-options .account-density {
   display: flex;
   justify-content: space-between;
-  padding: 8px;
+  padding: 8px 10px;
   border-top: 1px solid var(--workspace-border);
 }
+/* 页签像文件夹标签：当前页签白底浮起，其余只有文字 */
 .work-tabs {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 24px;
-  border-bottom: 1px solid var(--workspace-border);
+  gap: 4px;
+  padding: 8px 20px;
   overflow-x: auto;
-  background: var(--el-bg-color);
+  scrollbar-width: none;
 }
 .work-tab,
 .work-tab-home {
@@ -399,12 +489,20 @@
   flex: none;
   align-items: center;
   min-height: 32px;
-  border: 1px solid var(--workspace-border);
+  border: 1px solid transparent;
   border-radius: var(--erp-radius);
-  background: var(--el-bg-color);
+  background: transparent;
   color: var(--el-text-color-secondary);
   font-size: 13px;
   text-decoration: none;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    color var(--el-transition-duration-fast);
+}
+.work-tab:hover,
+.work-tab-home:hover {
+  background: rgb(23 37 64 / 4%);
+  color: var(--el-text-color-primary);
 }
 .work-tab-home,
 .work-tab > a {
@@ -424,9 +522,11 @@
 }
 .work-tab.is-current,
 .work-tab-home.is-current {
-  border-color: var(--el-color-primary-light-7);
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  border-color: var(--workspace-border);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1);
+  color: var(--el-text-color-primary);
+  font-weight: 500;
 }
 .work-tab > a {
   display: inline-flex;
@@ -438,8 +538,8 @@
 .tab-menu-button {
   display: grid;
   place-items: center;
-  width: 23px;
-  height: 23px;
+  width: 22px;
+  height: 22px;
   border: 0;
   margin-right: 3px;
   padding: 4px;
@@ -450,7 +550,7 @@
 }
 .work-tab > button:hover,
 .tab-menu-button:hover {
-  background: var(--el-color-primary-light-8);
+  background: var(--el-fill-color);
 }
 .work-tab > button svg,
 .tab-menu-button svg {
@@ -461,7 +561,8 @@
   position: fixed;
   z-index: 40;
   inset: 0;
-  background: #151c36a6;
+  background: rgb(15 23 42 / 45%);
+  backdrop-filter: blur(2px);
 }
 @media (max-width: 1050px) {
   .topbar-start {
@@ -469,11 +570,23 @@
   }
 }
 @media (max-width: 767px) {
+  .shell {
+    --sheet-gap: 0px;
+  }
+  .workspace {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .topbar {
+    border-radius: 0;
+  }
   .sidebar {
     position: fixed;
     z-index: 41;
     inset: 0 auto 0 0;
     width: min(320px, calc(100vw - 36px));
+    background: var(--erp-canvas);
+    box-shadow: var(--erp-shadow-3);
   }
   .topbar,
   .work-tabs {
@@ -491,10 +604,23 @@
     display: none;
   }
   .shell-search {
-    width: auto;
+    flex: none;
+    justify-content: center;
+    width: 38px;
+    padding: 0;
+  }
+  .topbar {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .topbar-start {
+    gap: 4px;
+  }
+  .topbar-actions {
+    gap: 2px;
   }
   .company-select {
-    width: min(32vw, 158px);
+    width: min(30vw, 124px);
   }
 }
 

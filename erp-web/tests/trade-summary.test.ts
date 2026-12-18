@@ -58,6 +58,25 @@ it('按服务端提供的同期金额比较并绘制余额趋势，零基期没�
   expect(wrapper.find('[data-trade="inventory"] polyline').exists()).toBe(false)
   wrapper.unmount()
 })
+
+it('本月未过完，走势最后一段画成虚线，实线只画到上月', async () => {
+  vi.mocked(tradeSummary).mockResolvedValue({
+    ...response,
+    trend: [
+      { month: '2026-09', sales: '100.00', purchase: '20.00', receivable: '50.00' },
+      { month: '2026-10', sales: '200.00', purchase: '30.00', receivable: '60.00' },
+      { month: '2026-11', sales: '50.00', purchase: '10.00', receivable: '70.00' },
+    ],
+  })
+  const wrapper = mount(WorkbenchTradeSummary, { global: { stubs } })
+  await flushPromises()
+  const lines = wrapper.findAll('[data-trade="sales"] polyline')
+  expect(lines).toHaveLength(2)
+  expect(lines[0]!.attributes('points')!.split(' ')).toHaveLength(2)
+  expect(lines[1]!.attributes('stroke-dasharray')).toBe('3 3')
+  expect(lines[1]!.attributes('points')!.split(' ')[0]).toBe(lines[0]!.attributes('points')!.split(' ')[1])
+  wrapper.unmount()
+})
 it('仅销售权限时只显示销售，切换公司中止请求并清除旧金额', async () => {
   scope.purchase = false
   vi.mocked(tradeSummary).mockResolvedValueOnce({ ...response, purchase: undefined })

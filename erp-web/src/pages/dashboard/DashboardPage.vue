@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
   font-size: clamp(1.4rem, 3.5vw, 3.4rem);
 }
 .dashboard--screen :deep(.el-picker-panel) {
-  --el-datepicker-active-color: #0e42d2;
+  --el-datepicker-active-color: #1f47b0;
   --el-datepicker-hover-text-color: #6599ff;
 }
 .dashboard--screen :deep(.el-month-table td.today .el-date-table-cell__text) {

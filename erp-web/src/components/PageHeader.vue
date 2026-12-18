@@ -1,8 +1,18 @@
 <script setup lang="ts">
 import { ArrowLeft } from '@element-plus/icons-vue'
+import { inject, watch } from 'vue'
+import { workTabTitle } from '../utils/workbench-preferences'
 
-defineProps<{ title: string; backLabel: string; backTo?: string }>()
+const props = defineProps<{ title: string; backLabel: string; backTo?: string }>()
 defineEmits<{ back: [] }>()
+
+// 详情页标题就是单号，同步给外壳当页签名
+const setTabTitle = inject(workTabTitle, undefined)
+watch(
+  () => props.title,
+  (value) => setTabTitle?.(value),
+  { immediate: true },
+)
 </script>
 
 <template>

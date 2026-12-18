@@ -1,3 +1,4 @@
+import { formatMoney, formatQuantity } from '../utils/format'
 export const reportSpecs = [
   {
     type: 'inventory-summary',
@@ -313,6 +314,21 @@ export function reportCell(field: string, value: unknown): string {
       )[text] ?? text
     )
   return text
+}
+const NUMERIC_FIELD = /(qty|amount|cost|price|margin|days|balance)$/i
+const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?$/
+/** 数量、金额、成本、天数等字段在表格里右对齐 */
+export function reportNumericField(field: string): boolean {
+  return NUMERIC_FIELD.test(field)
+}
+/**
+ * 报表页面上显示的值：金额加千分位，数量去掉多余的 0，和单据、工作台写法一致。
+ * reportCell 仍返回原值，导出和精度校验不受影响；天数保持整数原样。
+ */
+export function reportDisplayCell(field: string, value: unknown): string {
+  const text = reportCell(field, value)
+  if (!reportNumericField(field) || !PLAIN_NUMBER.test(text) || /days$/i.test(field)) return text
+  return /qty$/i.test(field) ? formatQuantity(text) : formatMoney(text)
 }
 export function documentLink(type: unknown, id: unknown): string | undefined {
   if (typeof type !== 'string' || typeof id !== 'string' || !/^[1-9][0-9]*$/.test(id))

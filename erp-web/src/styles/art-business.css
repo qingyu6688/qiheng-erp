@@ -1,8 +1,13 @@
 .content .panel {
   border-color: var(--erp-divider);
   border-radius: var(--erp-radius-card);
-  background: var(--el-bg-color);
+  background: var(--erp-surface);
   box-shadow: var(--erp-shadow-1);
+}
+
+/* 表格卡片裁掉内部直角，表头和底栏贴合卡片圆角 */
+.content .table-panel {
+  overflow: hidden;
 }
 
 /* 级联选择与下拉框一样占满所在表单列 */
@@ -43,6 +48,50 @@
   min-width: 0;
 }
 
+.content .page-heading p {
+  max-width: 68ch;
+  color: var(--erp-text-3);
+}
+
+/* 页头右侧的操作区：文字链接也画成次要按钮，和旁边的按钮同高同圆角 */
+.content .page-heading .sales-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.content .page-heading .sales-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+.content .page-heading .sales-actions > a.text-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--erp-control);
+  padding: 0 12px;
+  border: 1px solid var(--erp-border-2);
+  border-radius: var(--erp-radius);
+  background: var(--erp-surface);
+  box-shadow: var(--erp-shadow-1);
+  color: var(--erp-text-1);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color var(--el-transition-duration-fast),
+    color var(--el-transition-duration-fast);
+}
+
+.content .page-heading .sales-actions > a.text-link:hover {
+  border-color: var(--erp-primary-3);
+  color: var(--erp-primary-7);
+}
+
+.content .page-heading .sales-actions .el-select {
+  width: 180px;
+}
+
 .content a.el-button {
   text-decoration: none;
 }
@@ -55,6 +104,19 @@
 .table-panel .filters {
   column-gap: 14px;
   row-gap: 12px;
+}
+
+/* 所有表格卡片里的查询区统一成浅灰筛选条，和单据列表一致 */
+.content .table-panel > .filters {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--erp-divider);
+  background: #fafbfc;
+}
+
+.content .table-panel > .filters .filter-field label {
+  color: var(--erp-text-3);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .table-panel .filter-field {
@@ -97,10 +159,17 @@
 
 .document-browser > .document-query {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   justify-items: start;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--erp-border-1);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--erp-divider);
+  background: #fafbfc;
+}
+
+.document-query .filter-field label {
+  color: var(--erp-text-3);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .document-query-main,
@@ -121,24 +190,40 @@
 }
 
 .document-query .filter-field.small {
-  width: min(100%, 180px);
+  width: min(100%, 196px);
+}
+/* 日期框只有一个可见标签，框本身固定 140px：为空时放得下 yyyy/mm/dd 占位和日历图标 */
+.document-date-range .filter-field.small {
+  grid-template-columns: minmax(0, 1fr);
+  width: 136px;
+}
+.document-date-caption {
+  color: var(--erp-text-3);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.document-date-dash {
+  color: var(--erp-text-3);
 }
 
 .document-query-main > .filter-field {
-  width: min(100%, 172px);
+  width: min(100%, 150px);
 }
 
 .document-query-main > .document-partner {
-  width: min(100%, 136px);
+  /* 标签“往来单位”占 4 个字，下拉框留出 6 个字左右的客户名；再宽 1440 屏的第一行筛选就放不下 */
+  width: min(100%, 196px);
 }
 
 .document-date-range {
-  width: min(100%, 488px);
+  width: auto;
+  max-width: 100%;
 }
 
 .document-query .filter-field.document-date-shortcuts {
   grid-template-columns: minmax(0, 1fr);
-  width: min(100%, 112px);
+  width: min(100%, 104px);
 }
 
 .document-date-range select,
@@ -216,65 +301,87 @@
 
 .document-list-head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: wrap;
   gap: 8px 16px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--erp-border-1);
+  padding: 0 16px 0 12px;
+  border-bottom: 1px solid var(--erp-divider);
+}
+
+.document-list-head .document-table-toolbar {
+  align-self: center;
+  padding-block: 8px;
 }
 
 .document-status-tabs {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   flex: 1 1 460px;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px 4px;
   min-width: 0;
-  padding: 4px;
-  border-radius: var(--erp-radius);
-  background: var(--erp-fill-1);
 }
 
 .document-status-tabs button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex: none;
-  padding: 5px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--erp-radius-sm);
-  color: var(--el-text-color-secondary);
+  padding: 14px 10px 12px;
+  border: 0;
   background: transparent;
+  color: var(--el-text-color-secondary);
+  font: inherit;
   font-size: 13px;
   cursor: pointer;
+  transition: color var(--el-transition-duration-fast);
+}
+
+.document-status-tabs button::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  transition: background-color var(--el-transition-duration-fast);
 }
 
 .document-status-tabs button:hover {
-  color: var(--erp-text-1);
+  color: var(--el-text-color-primary);
+}
+
+.document-status-tabs button:hover::after {
+  background: var(--erp-border-2);
 }
 
 .document-status-tabs button[aria-selected='true'] {
-  border-color: var(--erp-divider);
-  color: var(--erp-primary-7);
-  background: var(--erp-bg);
-  box-shadow: var(--erp-shadow-1);
+  color: var(--el-text-color-primary);
   font-weight: 600;
+}
+
+.document-status-tabs button[aria-selected='true']::after {
+  background: var(--el-color-primary);
 }
 
 .document-status-tabs span {
   min-width: 20px;
-  padding-inline: 4px;
-  border-radius: var(--erp-radius-card);
+  padding-inline: 6px;
+  border-radius: var(--erp-radius-pill);
   color: var(--el-text-color-secondary);
-  background: var(--el-fill-color-light);
+  background: var(--el-fill-color);
   text-align: center;
   font-size: 11px;
+  font-weight: 500;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
 
 .document-status-tabs button[aria-selected='true'] span {
-  color: inherit;
+  color: var(--erp-primary-7);
   background: var(--erp-primary-1);
 }
 
@@ -283,29 +390,68 @@
 }
 
 .table-panel .el-table .el-table__cell:first-child .cell {
-  padding-inline-start: 24px;
+  padding-inline-start: 20px;
 }
 
 .table-panel .el-table .el-table__cell:last-child .cell {
-  padding-inline-end: 24px;
+  padding-inline-end: 20px;
 }
 
 .table-panel .el-table .text-link {
+  color: var(--erp-primary-6);
   font-weight: 500;
   text-decoration: none;
 }
 
+/* 和全局链接一致：悬停加深，不加下划线 */
+.table-panel .el-table .text-link:hover {
+  color: var(--erp-primary-7);
+}
+
+/* 单号用等宽数字，金额加粗右对齐，扫读时列能对齐 */
+.document-list-table .el-table__body td:first-child .text-link,
+.document-list-table .document-selection-column + td .text-link {
+  font-family: var(--erp-mono);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+/* 桌面上单号不折行；手机上单号列只有 112px，改用 12px，最多折成两行 */
+@media (min-width: 768px) {
+  .document-list-table .el-table__body td:first-child .text-link,
+  .document-list-table .document-selection-column + td .text-link {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .document-list-table .el-table__body td:first-child .text-link,
+  .document-list-table .document-selection-column + td .text-link {
+    font-size: 12px;
+  }
+  /* 12px 等宽的“XS-20261118-”约 86px，单元格默认左右各留 12px 只剩 88px，稍有误差就折成三行；这里左右各留 8px */
+  .document-list-table .el-table__body td:first-child:not(.document-selection-column) > .cell,
+  .document-list-table .document-selection-column + td > .cell {
+    padding-inline: 8px;
+  }
+}
+
+.document-list-table td.is-right .cell {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .table-panel .table-footer,
 .table-panel .pagination {
-  min-height: 60px;
+  min-height: 56px;
   flex-wrap: wrap;
   gap: 8px 16px;
+  padding-inline: 20px;
+  border-top: 1px solid var(--erp-divider);
   color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
 .table-panel .empty-state {
-  padding-block: 32px;
+  padding-block: 48px 40px;
   color: var(--el-text-color-secondary);
 }
 

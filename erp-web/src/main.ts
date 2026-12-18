@@ -24,6 +24,8 @@ import './styles/theme.scss'
 import './styles/app.css'
 import './styles/art-business.css'
 import './styles/workspace.css'
+// 外观 4.0 冰晶玻璃：只覆盖外观，去掉这一行即回到 3.1 冷灰工作纸
+import './styles/glass.css'
 
 const app = createApp(App)
 const pinia = createPinia()

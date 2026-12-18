@@ -27,7 +27,7 @@ export function displayValue(item: DashboardValue): string {
 }
 
 export function chartOption(plot: DashboardPlot, screen: boolean): EChartsCoreOption {
-  const color = screen ? '#3c7eff' : '#165dff'
+  const color = screen ? '#3c7eff' : '#2a5bd7'
   const text = screen ? '#c5c5c5' : '#626975'
   const border = screen ? '#333335' : '#e5e6eb'
   const months = plot.points.every((item) => /^\d{4}-\d{2}$/.test(item.label))

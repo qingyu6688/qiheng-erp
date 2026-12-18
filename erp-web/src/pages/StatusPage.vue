@@ -4,6 +4,7 @@ import { Connection, DocumentDelete, Lock, Warning } from '@element-plus/icons-v
 import { useRouter } from 'vue-router'
 import { messageOf } from '../api/http'
 import BrandMark from '../components/BrandMark.vue'
+import ShellBackdrop from '../components/ShellBackdrop.vue'
 
 const props = defineProps<{ status: 401 | 403 | 404 | 503 }>()
 const messages = {
@@ -26,6 +27,7 @@ async function leave(): Promise<void> {
 </script>
 <template>
   <main class="auth-page">
+    <ShellBackdrop />
     <section class="login-panel">
       <BrandMark />
       <component :is="resultIcon" class="status-icon" aria-hidden="true" />
@@ -47,5 +49,17 @@ async function leave(): Promise<void> {
   height: 48px;
   margin-top: 16px;
   color: var(--erp-primary-7);
+}
+/* 图标、状态码、标题之间留出间距，原来三行贴在一起 */
+.status-code {
+  margin: 12px 0 4px;
+  line-height: 40px;
+}
+h1 {
+  margin: 0 0 8px;
+}
+p {
+  margin: 0 0 20px;
+  color: var(--erp-text-2);
 }
 </style>

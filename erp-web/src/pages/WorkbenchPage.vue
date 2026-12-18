@@ -87,10 +87,16 @@ const tasks = computed(() => {
   return data.todos ?? []
 })
 const total = computed(() => tabs.value.reduce((count, item) => count + item.count, 0))
+const now = new Date()
 const today = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   dateStyle: 'full',
-}).format(new Date())
+}).format(now)
+// 问候按上海时间的钟点：5—12 点上午，12—18 点下午，其余晚上
+const shanghaiHour = Number(
+  new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', hourCycle: 'h23' }).format(now),
+)
+const greeting = shanghaiHour >= 5 && shanghaiHour < 12 ? '上午好' : shanghaiHour >= 12 && shanghaiHour < 18 ? '下午好' : '晚上好'
 
 async function load(): Promise<void> {
   const current = ++revision
@@ -228,7 +234,7 @@ onScopeDispose(() => {
     <div>
       <h1>工作台</h1>
       <p>
-        {{ session.user?.displayName || session.user?.username || '您好' }}<span>·</span>{{ today }}
+        {{ session.user?.displayName || session.user?.username || '您' }}，{{ greeting }}<span>·</span>{{ today }}
         <template v-if="value"
           ><span>·</span><a href="#workbench-todos" @click.prevent="showTodos">待办 {{ total }} 项</a></template
         >
@@ -243,11 +249,9 @@ onScopeDispose(() => {
   </p>
   <template v-else>
     <WorkbenchSetupGuide ref="setupGuide" :scope="scope" />
-    <section class="panel workbench-shortcuts" aria-label="快捷入口">
-      <div class="panel-heading">
-        <h2>快捷入口</h2>
-        <el-button v-if="scope" text :icon="Setting" @click="editShortcuts">配置</el-button>
-      </div>
+    <!-- 快捷入口不再单独占一张卡片：标题下方一排玻璃胶囊，配置按钮跟在最后 -->
+    <section class="workbench-shortcuts" aria-label="快捷入口">
+      <h2 class="workbench-shortcuts-title">快捷入口</h2>
       <div v-if="visibleShortcuts.length" class="shortcut-grid">
         <router-link v-for="item in visibleShortcuts" :key="item.path" :to="item.path">
           <span class="shortcut-icon"
@@ -260,6 +264,7 @@ onScopeDispose(() => {
         </router-link>
       </div>
       <p v-else class="muted">暂无快捷入口</p>
+      <el-button v-if="scope" text :icon="Setting" @click="editShortcuts">配置</el-button>
     </section>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <el-alert v-if="alertError" :title="alertError" type="warning" :closable="false" />
@@ -460,45 +465,64 @@ onScopeDispose(() => {
   padding: 14px 16px;
 }
 .workbench-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   margin-bottom: 16px;
-  padding: 12px 16px 16px;
 }
-.workbench-shortcuts h2,
+.workbench-shortcuts-title {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
 .workbench-columns h2 {
   margin: 0;
   font-size: 15px;
 }
-.workbench-shortcuts .panel-heading {
-  padding: 0 0 8px;
-}
 .shortcut-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
+/* 快捷入口是玻璃胶囊：图标不加底，悬停时变成白色浮起 */
 .shortcut-grid a {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 6px 8px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: var(--erp-radius);
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 56%);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 24px -18px rgb(46 76 134 / 45%);
   color: var(--erp-text-1);
+  font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color var(--el-transition-duration-fast),
+    border-color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast),
+    transform var(--el-transition-duration-fast);
 }
+/* 快捷入口：平时是浅灰方块，悬停时浮起成白卡片 */
 .shortcut-grid a:hover {
-  border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
+  border-color: #fff;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: inset 0 1px 0 #fff, 0 12px 24px -14px rgb(46 76 134 / 50%);
+  color: var(--erp-primary-7);
+  transform: translateY(-1px);
+}
+.shortcut-grid a:active {
+  transform: none;
 }
 .shortcut-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--erp-radius);
-  background: var(--el-color-primary-light-9);
+  width: 22px;
+  height: 22px;
   color: var(--el-color-primary);
 }
 .shortcut-icon .icon,
@@ -525,33 +549,54 @@ onScopeDispose(() => {
 }
 .todo-types {
   display: flex;
-  gap: 4px 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  padding: 0 14px 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--erp-divider);
 }
+/* 待办类型做成小标签，数量放在右侧的圆角计数里 */
 .todo-types button {
-  min-height: 32px;
-  padding: 4px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--erp-radius-sm);
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--erp-divider);
+  border-radius: var(--erp-radius);
+  background: var(--erp-surface);
   color: var(--erp-text-1);
   font: inherit;
+  font-size: 13px;
   cursor: pointer;
+  transition:
+    border-color var(--el-transition-duration-fast),
+    background-color var(--el-transition-duration-fast);
 }
 .todo-types button b {
-  margin-left: 2px;
+  min-width: 20px;
+  padding-inline: 5px;
+  border-radius: var(--erp-radius-sm);
+  background: var(--el-fill-color);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .todo-types button.is-empty {
   color: var(--erp-text-2);
 }
 .todo-types button:hover {
-  border-color: var(--el-border-color);
+  border-color: var(--erp-primary-3);
 }
 .todo-types button[aria-pressed='true'] {
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  border-color: var(--erp-primary-3);
+  background: var(--erp-primary-1);
+  color: var(--erp-primary-7);
+  font-weight: 500;
+}
+.todo-types button[aria-pressed='true'] b {
+  background: var(--el-color-primary);
+  color: #fff;
 }
 .todo-footer {
   padding: 10px 14px;
@@ -600,14 +645,36 @@ onScopeDispose(() => {
 }
 .side-empty {
   margin: 0;
-  padding: 0 14px 12px;
+  padding: 12px 14px 14px;
+  color: var(--erp-text-3);
+  font-size: 13px;
 }
 .side-details {
   padding: 10px 14px;
 }
+/* 去掉浏览器自带的三角，改成和侧栏模块一样的箭头，展开时转向下 */
 .side-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
+}
+.side-details summary::-webkit-details-marker {
+  display: none;
+}
+.side-details summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--erp-text-3);
+  border-bottom: 1.5px solid var(--erp-text-3);
+  transform: rotate(-45deg);
+  transition: transform var(--el-transition-duration-fast);
+}
+.side-details[open] summary::after {
+  transform: rotate(45deg);
 }
 .period-summary {
   margin: 8px 0;
@@ -632,9 +699,6 @@ onScopeDispose(() => {
   }
 }
 @media (max-width: 680px) {
-  .shortcut-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .workbench-side {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -458,6 +458,34 @@ describe('单据列表筛选与状态', () => {
     expect(wrapper.find('[role=alert]').exists()).toBe(false)
     wrapper.unmount()
   })
+  it('收款默认停在待确认且为空时，空状态引导查看全部', async () => {
+    route.path = '/receipts'
+    vi.mocked(api.browseDocuments).mockResolvedValue({
+      items: [],
+      nextCursor: null,
+      total: 0,
+      statusCounts: { confirmed: 47 },
+    })
+    const wrapper = mount(DocumentBrowserPanel, {
+      props: { kind: 'receipts' },
+      global: {
+        stubs: {
+          ...stubs,
+          ElTable: { props: ['data'], template: '<div><slot name="empty" /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+    const empty = wrapper.get('.empty-state')
+    expect(empty.text()).toContain('下没有单据')
+    expect(empty.text()).toContain('其他状态共 47 条')
+    const before = vi.mocked(api.browseDocuments).mock.calls.length
+    await empty.get('button').trigger('click')
+    await flushPromises()
+    expect(vi.mocked(api.browseDocuments).mock.calls.length).toBeGreaterThan(before)
+    expect(vi.mocked(api.browseDocuments).mock.calls.at(-1)?.[1]).not.toHaveProperty('status', 'pending_confirm')
+    wrapper.unmount()
+  })
   it('独立编辑容器保留底部操作，只有弹窗模式使用dialog', () => {
     const wrapper = mount(DocumentEditorFrame, {
       props: { inline: true, title: '新建销售订单', busy: false },

@@ -6,6 +6,8 @@ import { allRecords } from '../api/admin'
 import { isCancelled, messageOf, newIdempotencyKey } from '../api/http'
 import {
   reportCell,
+  reportDisplayCell,
+  reportNumericField,
   reportLabels,
   reportPermission,
   reportSpecs,
@@ -120,6 +122,9 @@ const agingBounds = computed<number[]>(() => {
     ? value
     : [30, 60, 90, 180]
 })
+// 数量、金额、成本、天数等数字列右对齐，便于上下比较位数
+const numericField = reportNumericField
+const displayCell = reportDisplayCell
 function columnLabel(field: string): string {
   if (field.startsWith('aging') && /^aging[0-9]+$/.test(field)) {
     const index = Number(field.slice(5)),
@@ -642,13 +647,15 @@ watch(
             reportLabels[field] &&
             (session.can('cost:view') || !/cost|grossMargin/i.test(field))
           "
-          ><dt>{{ reportLabels[field] }}</dt>
-          <dd>
-            <FinancialAmount v-if="invoiceAmount(field)" :value="amountValue(value)" /><template
-              v-else
-              >{{ reportCell(field, value) }}</template
-            >
-          </dd></template
+          ><div class="report-stat">
+            <dt>{{ reportLabels[field] }}</dt>
+            <dd>
+              <FinancialAmount v-if="invoiceAmount(field)" :value="amountValue(value)" /><template
+                v-else
+                >{{ displayCell(field, value) }}</template
+              >
+            </dd>
+          </div></template
         ></template
       >
     </dl>
@@ -658,18 +665,22 @@ watch(
         :key="field"
         :label="columnLabel(field)"
         :fixed="fixedInvoiceColumn(field)"
-        :align="invoiceAmount(field) ? 'right' : undefined"
+        :align="invoiceAmount(field) || numericField(field) ? 'right' : 'left'"
         :class-name="
           type === 'uninvoiced-receipts' && field.startsWith('uninvoiced')
             ? 'invoice-emphasis'
-            : undefined
+            : numericField(field)
+              ? 'report-number'
+              : undefined
         "
         :min-width="
           type === 'uninvoiced-receipts' && field === 'sourceNo'
             ? compactColumns
               ? 170
               : 230
-            : 140
+            : field === 'skuName'
+              ? 176
+              : 140
         "
         ><template #default="{ row }"
           ><button
@@ -716,7 +727,7 @@ watch(
             :label="reportCell(field, row[field])"
             :tone="
               row[field] === 'partial' ? 'info' : row[field] === 'invoiced' ? 'success' : 'neutral'
-            " /><span v-else>{{ reportCell(field, row[field]) }}</span
+            " /><span v-else>{{ displayCell(field, row[field]) }}</span
           ><SalesReturnSourceTag
             v-if="field === 'sourceNo'"
             :mode="row.returnMode"
@@ -811,17 +822,39 @@ watch(
 .muted {
   margin: 12px 24px;
 }
+.table-panel > p.muted {
+  margin: 0;
+  padding: 10px 20px 0;
+  font-size: 12px;
+}
+.table-panel > p.muted:last-of-type {
+  padding-bottom: 10px;
+}
+:deep(.report-number .cell) {
+  font-variant-numeric: tabular-nums;
+}
+/* 汇总做成一排数字块：标签在上、数字在下，比一行流水文字好扫读 */
 .report-summary {
   display: flex;
-  gap: 12px;
   flex-wrap: wrap;
-  padding: 12px 24px;
+  margin: 0;
+  border-top: 1px solid var(--erp-divider);
+  border-bottom: 1px solid var(--erp-divider);
+}
+.report-stat {
+  min-width: 150px;
+  padding: 12px 20px;
+  border-right: 1px solid var(--erp-divider);
 }
 .report-summary dt {
-  color: var(--el-text-color-secondary);
+  color: var(--erp-text-3);
+  font-size: 12px;
 }
 .report-summary dd {
-  margin: 0 20px 0 0;
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 :deep(.invoice-emphasis) {

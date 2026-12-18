@@ -33,6 +33,8 @@ import { openAiDocument } from '../hooks/ai-document'
 import type { AiDocumentContext } from '../types/ai'
 import { version as appVersion } from '../../package.json'
 import BrandMark from './BrandMark.vue'
+import ShellBackdrop from './ShellBackdrop.vue'
+import { countsByMenuPath, moduleGroupCaption } from '../utils/navigation-groups'
 import NotificationBell from './NotificationBell.vue'
 import DisplayDensitySelect from './DisplayDensitySelect.vue'
 import WorkspaceSearch from './WorkspaceSearch.vue'
@@ -42,7 +44,7 @@ import { documentPrintPermissions } from '../types/documents'
 import { crmCoreNavigation, crmCycleNavigation } from '../types/crm-navigation'
 import { manufacturingNavigation } from '../types/manufacturing'
 import { confirmCompanyLeave, hasUnsavedWork } from '../utils/unsaved'
-import { recentPaths, recentWorkPages, shortcuts, visitWorkPage, workbenchScope } from '../utils/workbench-preferences'
+import { recentPaths, recentWorkPages, shortcuts, visitWorkPage, workbenchScope, workTabTitle } from '../utils/workbench-preferences'
 const route = useRoute(),
   router = useRouter(),
   session = useSessionStore()
@@ -51,7 +53,8 @@ function selectCompany(id: string): void {
 }
 const loggingOut = ref(false),
   error = ref(''),
-  overdue = ref(0)
+  // 工作台摘要里按单据类型的待处理数，键是菜单 path（如 sales-orders）
+  blockCounts = ref<Record<string, number>>({})
 const title = computed(() =>
   String(route.meta.title ?? (route.name === 'password' ? '账户设置' : '工作台')),
 )
@@ -425,6 +428,19 @@ const modules = computed(() =>
         }))
         .filter((module) => module.sections.length),
 )
+const moduleTitles = computed(() => modules.value.map((module) => module.title))
+function groupCaption(index: number): string {
+  return moduleGroupCaption(moduleTitles.value, index)
+}
+function itemCount(path: string): number {
+  return blockCounts.value[path] ?? 0
+}
+function moduleCount(module: { sections: NavigationSection[] }): number {
+  return module.sections.reduce(
+    (sum, section) => sum + section.items.reduce((total, item) => total + itemCount(item.path), 0),
+    0,
+  )
+}
 const menuItems = computed(() =>
   modules.value.flatMap((module) =>
     module.sections.flatMap((section) => section.items.map((item) => ({ ...item, module: module.title }))),
@@ -470,6 +486,8 @@ const desktopNavigation = ref(!compactViewport.matches)
 const mobileNavigation = ref(false)
 const floatingMenu = ref(false)
 const collapsed = computed(() => !mobile.value && !desktopNavigation.value)
+// 侧栏展开时公司切换放在侧栏顶部；收起成图标栏或在手机上时放回顶栏，任何时候都能切公司
+const companyInSidebar = computed(() => !mobile.value && !collapsed.value && modules.value.length > 0)
 const navigationVisible = computed(() =>
   mobile.value ? mobileNavigation.value : desktopNavigation.value || floatingMenu.value,
 )
@@ -579,6 +597,16 @@ interface WorkTab {
   pinned: boolean
 }
 const workTabs = ref<WorkTab[]>([])
+// 详情页报来的标题（单号），按页签 key 记住；切公司时和页签一起清空
+const customTabTitles = new Map<string, string>()
+provide(workTabTitle, (value: string) => {
+  const key = workTabKey.value
+  const text = value.trim()
+  if (!key || !text) return
+  customTabTitles.set(key, text)
+  const tab = workTabs.value.find((item) => item.key === key)
+  if (tab) tab.title = text
+})
 const workTabMenus = new Map<string, DropdownInstance>()
 function setWorkTabMenu(key: string, menu: DropdownInstance | null): void {
   if (menu) workTabMenus.set(key, menu)
@@ -591,6 +619,7 @@ watch(
   () => session.companyId,
   () => {
     workTabs.value = []
+    customTabTitles.clear()
   },
   { flush: 'sync' },
 )
@@ -602,7 +631,10 @@ watch(
     const item = activeItem.value
     const tab: WorkTab = {
       key: workTabKey.value,
-      title: item && route.path === '/' + item.path ? item.title : title.value,
+      title:
+        item && route.path === '/' + item.path
+          ? item.title
+          : (customTabTitles.get(workTabKey.value) ?? title.value),
       to: route.fullPath,
       pinned: workTabs.value[index]?.pinned ?? false,
     }
@@ -664,13 +696,13 @@ function active(path: string): boolean {
 watch(
   () => session.companyId,
   async () => {
-    overdue.value = 0
+    blockCounts.value = {}
     if (!session.companyId || session.user?.mustChangePassword) return
     const company = session.companyId
     try {
       const data = await workbenchSummary()
       if (company === session.companyId) {
-        overdue.value = data.blocks.find((block) => block.key === 'shipments')?.count ?? 0
+        blockCounts.value = countsByMenuPath(data.blocks)
       }
     } catch (cause: unknown) {
       if (!isCancelled(cause)) error.value = messageOf(cause)
@@ -697,6 +729,7 @@ async function logout(): Promise<void> {
     :class="{ 'shell-with-sidebar': !mobile && modules.length, 'shell-with-menu': !mobile && desktopNavigation && modules.length }"
     @keydown.esc="escapeNavigation"
   >
+    <ShellBackdrop />
     <div
       v-if="mobileNavigation"
       class="sidebar-backdrop"
@@ -735,6 +768,26 @@ async function logout(): Promise<void> {
           <Close class="icon" aria-hidden="true" />
         </button>
       </div>
+      <div v-if="companyInSidebar" class="sidebar-company">
+        <label for="company-select">当前公司</label>
+        <el-select
+          id="company-select"
+          class="company-select"
+          :model-value="session.companyId"
+          placeholder="请选择公司"
+          @change="selectCompany"
+        >
+          <template #prefix
+            ><OfficeBuilding class="icon company-icon" aria-hidden="true"
+          /></template>
+          <el-option
+            v-for="company in session.user?.companies"
+            :key="company.id"
+            :value="company.id"
+            :label="company.name"
+          />
+        </el-select>
+      </div>
       <nav v-if="modules.length" class="nav-tree" aria-label="业务模块">
         <router-link
           to="/"
@@ -752,6 +805,7 @@ async function logout(): Promise<void> {
           :class="{ 'is-active': activeModule?.title === module.title }"
           :data-module="module.title"
         >
+          <h2 v-if="!collapsed && groupCaption(index)" class="nav-group-caption">{{ groupCaption(index) }}</h2>
           <button
             class="module-link"
             :class="{ 'is-current': collapsed && floatingMenu && selectedModule?.title === module.title }"
@@ -763,6 +817,13 @@ async function logout(): Promise<void> {
             @pointerenter="$event.pointerType === 'mouse' && collapsed && selectModule(module.title)"
           >
             <component :is="module.icon" class="icon" aria-hidden="true" /><span class="nav-label">{{ module.title }}</span>
+            <!-- 模块收着时把待处理数挂在模块上，展开后数字落到具体菜单 -->
+            <span
+              v-if="moduleCount(module) && (collapsed || !moduleOpen(module.title))"
+              class="nav-count module-count"
+              :aria-label="moduleCount(module) + ' 项待处理'"
+              >{{ moduleCount(module) }}</span
+            >
             <ArrowDown v-if="!collapsed" class="module-chevron" aria-hidden="true" />
           </button>
           <div v-if="!collapsed" v-show="moduleOpen(module.title)" :id="'workspace-module-' + index" class="module-items">
@@ -775,7 +836,7 @@ async function logout(): Promise<void> {
                 :class="{ 'is-current': active(item.path) }"
                 :to="'/' + item.path"
                 @click="mobileNavigation && active(item.path) && closeNavigation()"
-              >{{ item.title }}<span v-if="item.path === 'shipments' && overdue" class="nav-count">{{ overdue }}</span></router-link>
+              >{{ item.title }}<span v-if="itemCount(item.path)" class="nav-count">{{ itemCount(item.path) }}</span></router-link>
             </section>
           </div>
         </div>
@@ -797,7 +858,7 @@ async function logout(): Promise<void> {
             class="nav-link"
             :class="{ 'is-current': active(item.path) }"
             :to="'/' + item.path"
-          >{{ item.title }}<span v-if="item.path === 'shipments' && overdue" class="nav-count">{{ overdue }}</span></router-link>
+          >{{ item.title }}<span v-if="itemCount(item.path)" class="nav-count">{{ itemCount(item.path) }}</span></router-link>
         </section>
       </nav>
       <footer v-if="!collapsed" class="sidebar-foot">柒衡 ERP v{{ appVersion }}</footer>
@@ -830,25 +891,79 @@ async function logout(): Promise<void> {
             <Search class="icon" aria-hidden="true" /><span>搜索菜单、单号、客户、商品</span><kbd>Ctrl K</kbd>
           </button>
         </div>
-        <div class="topbar-actions">
-          <label for="company-select" class="sr-only">当前公司</label>
-          <el-select
-            id="company-select"
-            class="company-select"
-            :model-value="session.companyId"
-            placeholder="请选择公司"
-            @change="selectCompany"
+        <nav v-if="!session.user?.mustChangePassword" class="work-tabs" aria-label="工作标签">
+          <router-link
+            class="work-tab-home"
+            to="/"
+            :class="{ 'is-current': route.path === '/' }"
+            aria-label="切换到工作台"
           >
-            <template #prefix
-              ><OfficeBuilding class="icon company-icon" aria-hidden="true"
-            /></template>
-            <el-option
-              v-for="company in session.user?.companies"
-              :key="company.id"
-              :value="company.id"
-              :label="company.name"
-            />
-          </el-select>
+            <House class="icon" aria-hidden="true" />工作台
+          </router-link>
+          <div
+            v-for="tab in workTabs"
+            :key="tab.key"
+            class="work-tab"
+            :class="{ 'is-current': tab.key === workTabKey }"
+            @contextmenu.prevent="workTabMenus.get(tab.key)?.handleOpen()"
+          >
+            <router-link :to="tab.to" :aria-label="'切换到' + tab.title">
+              <Lock v-if="tab.pinned" class="icon" aria-label="已固定" />
+              <span v-if="tab.key === workTabKey && hasUnsavedWork" class="tab-dirty" aria-label="未保存" />
+              {{ tab.title }}
+            </router-link>
+            <button
+              type="button"
+              :aria-label="'关闭' + tab.title + '标签'"
+              :title="'关闭' + tab.title + '标签'"
+              @click="closeWorkTabs([tab])"
+            >
+              <Close aria-hidden="true" />
+            </button>
+            <el-dropdown
+              :ref="(menu) => setWorkTabMenu(tab.key, menu as DropdownInstance | null)"
+              trigger="click"
+              placement="bottom-start"
+              @command="tabAction($event, tab)"
+            >
+              <button type="button" class="tab-menu-button" :aria-label="tab.title + '标签操作'">
+                <MoreFilled aria-hidden="true" />
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="refresh">刷新</el-dropdown-item>
+                  <el-dropdown-item command="close">关闭</el-dropdown-item>
+                  <el-dropdown-item command="others">关闭其他</el-dropdown-item>
+                  <el-dropdown-item command="right">关闭右侧</el-dropdown-item>
+                  <el-dropdown-item command="pin" :disabled="!tab.pinned && workTabs.filter((item) => item.pinned).length >= MAX_WORK_TABS - 1">
+                    {{ tab.pinned ? '取消固定' : '固定' }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </nav>
+        <div class="topbar-actions">
+          <template v-if="!companyInSidebar">
+            <label for="company-select" class="sr-only">当前公司</label>
+            <el-select
+              id="company-select"
+              class="company-select"
+              :model-value="session.companyId"
+              placeholder="请选择公司"
+              @change="selectCompany"
+            >
+              <template #prefix
+                ><OfficeBuilding class="icon company-icon" aria-hidden="true"
+              /></template>
+              <el-option
+                v-for="company in session.user?.companies"
+                :key="company.id"
+                :value="company.id"
+                :label="company.name"
+              />
+            </el-select>
+          </template>
           <button
             v-if="showAssistant"
             class="shell-button"
@@ -915,58 +1030,6 @@ async function logout(): Promise<void> {
           </button>
         </div>
       </header>
-      <nav v-if="!session.user?.mustChangePassword" class="work-tabs" aria-label="工作标签">
-        <router-link
-          class="work-tab-home"
-          to="/"
-          :class="{ 'is-current': route.path === '/' }"
-          aria-label="切换到工作台"
-        >
-          <House class="icon" aria-hidden="true" />工作台
-        </router-link>
-        <div
-          v-for="tab in workTabs"
-          :key="tab.key"
-          class="work-tab"
-          :class="{ 'is-current': tab.key === workTabKey }"
-          @contextmenu.prevent="workTabMenus.get(tab.key)?.handleOpen()"
-        >
-          <router-link :to="tab.to" :aria-label="'切换到' + tab.title">
-            <Lock v-if="tab.pinned" class="icon" aria-label="已固定" />
-            <span v-if="tab.key === workTabKey && hasUnsavedWork" class="tab-dirty" aria-label="未保存" />
-            {{ tab.title }}
-          </router-link>
-          <button
-            type="button"
-            :aria-label="'关闭' + tab.title + '标签'"
-            :title="'关闭' + tab.title + '标签'"
-            @click="closeWorkTabs([tab])"
-          >
-            <Close aria-hidden="true" />
-          </button>
-          <el-dropdown
-            :ref="(menu) => setWorkTabMenu(tab.key, menu as DropdownInstance | null)"
-            trigger="click"
-            placement="bottom-start"
-            @command="tabAction($event, tab)"
-          >
-            <button type="button" class="tab-menu-button" :aria-label="tab.title + '标签操作'">
-              <MoreFilled aria-hidden="true" />
-            </button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="refresh">刷新</el-dropdown-item>
-                <el-dropdown-item command="close">关闭</el-dropdown-item>
-                <el-dropdown-item command="others">关闭其他</el-dropdown-item>
-                <el-dropdown-item command="right">关闭右侧</el-dropdown-item>
-                <el-dropdown-item command="pin" :disabled="!tab.pinned && workTabs.filter((item) => item.pinned).length >= MAX_WORK_TABS - 1">
-                  {{ tab.pinned ? '取消固定' : '固定' }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </div>
-      </nav>
       <main class="content">
         <el-alert v-if="error" type="error" :title="error" :closable="false" /><router-view
           :key="route.path + ':' + session.companyId + ':' + contentRevision"

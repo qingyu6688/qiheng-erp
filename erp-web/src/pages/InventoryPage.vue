@@ -194,7 +194,7 @@ function refresh(): void {
     </div>
     <div class="panel inventory-statistic">
       <span>待审需求超过可用</span
-      ><strong class="inventory-shortage"
+      ><strong :class="{ 'inventory-shortage': Number(snapshot.summary.shortageCount) > 0 }"
         >{{ snapshot.summary.shortageCount }} <small>个 SKU</small></strong
       >
     </div>
@@ -263,7 +263,7 @@ function refresh(): void {
           ><strong>{{ formatQuantity(row.availableQty) }}</strong></template
         ></el-table-column
       >
-      <el-table-column label="待审核需求" min-width="200" align="right"
+      <el-table-column label="待审核需求" min-width="120" align="right"
         ><template #default="{ row }"
           ><span
             :class="{
@@ -319,21 +319,46 @@ function refresh(): void {
   margin-bottom: 20px;
 }
 .inventory-statistic {
-  padding: 18px 20px;
+  padding: 16px 18px;
   text-decoration: none;
   color: inherit;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  transition:
+    box-shadow var(--el-transition-duration-fast),
+    transform var(--el-transition-duration-fast);
+}
+a.inventory-statistic:hover {
+  box-shadow: var(--erp-shadow-2);
+  transform: translateY(-1px);
 }
 .inventory-statistic > span {
-  font-size: 12px;
-  color: #6b7380;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--erp-text-2);
+}
+.inventory-statistic > span::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--el-color-primary);
 }
 .inventory-statistic strong {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+.inventory-statistic small {
+  color: var(--erp-text-3);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .inventory-statistic small {
   font-size: 12px;
